@@ -113,3 +113,16 @@ code {
         border-bottom-color: inherit;
     }
 }
+
+
+/* Hide Emergent Badge */
+div[style*="position: fixed"][style*="bottom"][style*="right"],
+a[href*="emergent"],
+[class*="emergent-badge"],
+[id*="emergent-badge"],
+iframe[src*="emergent"] {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
