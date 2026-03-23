@@ -21,6 +21,8 @@ const AddBrokerPage = () => {
     { name: 'Groww', logo: '📈', color: '#06b6d4' },
     { name: 'Zerodha', logo: '⚡', color: '#ef4444' },
     { name: 'Alice', logo: '🎯', color: '#14b8a6' },
+    { name: 'Angel', logo: '🔺', color: '#f97316' },
+    { name: 'Master Trust', logo: '🔵', color: '#3b82f6' },
   ];
 
   const filteredBrokers = brokers.filter(broker => 
