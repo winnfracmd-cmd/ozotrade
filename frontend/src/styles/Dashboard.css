@@ -54,27 +54,27 @@
 
 /* Broker Card */
 .broker-card {
-  background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 50%, #2563eb 100%);
-  border-radius: 16px;
-  padding: 32px;
+  background: linear-gradient(135deg, #4F46E5 0%, #3B82F6 40%, #06B6D4 100%);
+  border-radius: 24px;
+  padding: 48px 40px 0 40px;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 10px 30px rgba(30, 58, 138, 0.4);
+  box-shadow: 0 20px 50px rgba(79, 70, 229, 0.4);
   transition: all 0.3s ease;
-  min-height: 220px;
+  min-height: 280px;
 }
 
 .broker-card::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.15);
+  background: transparent;
   z-index: 1;
 }
 
 .broker-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 15px 40px rgba(30, 58, 138, 0.5);
+  transform: translateY(-6px);
+  box-shadow: 0 25px 60px rgba(79, 70, 229, 0.5);
 }
 
 .broker-card-content {
@@ -83,38 +83,42 @@
 }
 
 .broker-title {
-  font-size: 28px;
-  font-weight: 700;
+  font-size: 48px;
+  font-weight: 600;
   color: #ffffff;
-  margin-bottom: 12px;
-  text-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
-  letter-spacing: -0.5px;
+  margin-bottom: 20px;
+  text-shadow: none;
+  letter-spacing: -1px;
+  line-height: 1.1;
 }
 
 .broker-subtitle {
-  font-size: 16px;
+  font-size: 20px;
   color: #ffffff;
-  margin-bottom: 24px;
-  line-height: 1.5;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
-  font-weight: 500;
+  margin-bottom: 32px;
+  line-height: 1.4;
+  text-shadow: none;
+  font-weight: 400;
+  opacity: 0.95;
 }
 
 .add-broker-btn {
   background: white;
-  color: #2563eb;
+  color: #3B82F6;
   font-weight: 600;
-  padding: 12px 24px;
-  border-radius: 8px;
+  padding: 16px 32px;
+  border-radius: 12px;
   border: none;
   cursor: pointer;
   transition: all 0.3s ease;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  font-size: 18px;
 }
 
 .add-broker-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+  background: #f9fafb;
 }
 
 .broker-badge {
@@ -122,13 +126,14 @@
   bottom: 0;
   left: 0;
   right: 0;
-  background: rgba(15, 23, 42, 0.95);
-  padding: 16px 32px;
+  background: rgba(59, 130, 246, 0.85);
+  padding: 24px 40px;
   color: #ffffff;
   font-weight: 600;
-  font-size: 18px;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 24px;
+  text-shadow: none;
+  border-top: none;
+  letter-spacing: 2px;
 }
 
 /* No Strategies Card */
@@ -543,8 +548,8 @@
 .dark .support-section {
 
 .dark .broker-card {
-  background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  background: linear-gradient(135deg, #ffffff 0%, #f3f4f6 100%);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
 }
 
 .dark .broker-card::before {
@@ -552,19 +557,21 @@
 }
 
 .dark .broker-card:hover {
-  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
 }
 
 .dark .broker-title {
   color: #1f2937;
+  text-shadow: none;
 }
 
 .dark .broker-subtitle {
   color: #4b5563;
+  text-shadow: none;
 }
 
 .dark .broker-badge {
-  background: rgba(37, 99, 235, 0.9);
+  background: rgba(59, 130, 246, 0.9);
   color: #ffffff;
 }
 
