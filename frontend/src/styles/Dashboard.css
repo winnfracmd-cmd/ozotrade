@@ -54,12 +54,12 @@
 
 /* Broker Card */
 .broker-card {
-  background: linear-gradient(135deg, #991b1b 0%, #dc2626 50%, #ef4444 100%);
+  background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 50%, #2563eb 100%);
   border-radius: 16px;
   padding: 32px;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 10px 30px rgba(220, 38, 38, 0.4);
+  box-shadow: 0 10px 30px rgba(30, 58, 138, 0.4);
   transition: all 0.3s ease;
   min-height: 220px;
 }
@@ -74,7 +74,7 @@
 
 .broker-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 15px 40px rgba(220, 38, 38, 0.5);
+  box-shadow: 0 15px 40px rgba(30, 58, 138, 0.5);
 }
 
 .broker-card-content {
@@ -543,19 +543,29 @@
 .dark .support-section {
 
 .dark .broker-card {
-  background: linear-gradient(135deg, #1e3a5f 0%, #1a3b5c 100%);
+  background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.dark .broker-card::before {
+  background: transparent;
+}
+
+.dark .broker-card:hover {
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
 }
 
 .dark .broker-title {
-  color: #ffffff;
+  color: #1f2937;
 }
 
 .dark .broker-subtitle {
-  color: rgba(255, 255, 255, 0.9);
+  color: #4b5563;
 }
 
 .dark .broker-badge {
   background: rgba(37, 99, 235, 0.9);
+  color: #ffffff;
 }
 
   background: #1a1a1b;
