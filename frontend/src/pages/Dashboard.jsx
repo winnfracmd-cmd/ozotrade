@@ -19,7 +19,7 @@ const Dashboard = () => {
             <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center transform rotate-45">
               <div className="w-4 h-4 bg-white transform -rotate-45 clip-triangle"></div>
             </div>
-            <span className="text-2xl font-bold text-gray-900">Algorooms</span>
+            <span className="text-2xl font-bold text-gray-900">OZO TRADE</span>
           </div>
           <Button
             onClick={handleLogout}
@@ -34,7 +34,7 @@ const Dashboard = () => {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-8 py-12">
-        <h1 className="text-4xl font-bold text-gray-900 mb-2">Welcome to Algorooms</h1>
+        <h1 className="text-4xl font-bold text-gray-900 mb-2">Welcome to OZO TRADE</h1>
         <p className="text-gray-600 mb-12">Start building your trading strategies</p>
 
         {/* Cards Grid */}
@@ -75,9 +75,9 @@ const Dashboard = () => {
 
         {/* Info Section */}
         <div className="mt-12 bg-white rounded-xl p-8 shadow-lg">
-          <h2 className="text-2xl font-bold text-gray-900 mb-4">About Algorooms</h2>
+          <h2 className="text-2xl font-bold text-gray-900 mb-4">About OZO TRADE</h2>
           <p className="text-gray-600 leading-relaxed">
-            Algorooms is a comprehensive algorithmic trading platform that empowers traders to create, test, and execute trading strategies with ease. Our platform provides powerful tools for strategy development, backtesting with historical data, and seamless integration with brokers for live trading.
+            OZO TRADE is a comprehensive algorithmic trading platform that empowers traders to create, test, and execute trading strategies with ease. Our platform provides powerful tools for strategy development, backtesting with historical data, and seamless integration with brokers for live trading.
           </p>
         </div>
       </main>

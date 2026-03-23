@@ -1,4 +1,4 @@
-# 🚀 Advanced Technologies Implemented in Algorooms Clone
+# 🚀 Advanced Technologies Implemented in OZO TRADE
 
 ## ✨ Modern Web Technologies & Features
 

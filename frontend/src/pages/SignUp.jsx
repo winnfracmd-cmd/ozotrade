@@ -65,7 +65,7 @@ const SignUp = () => {
       setIsLoading(false);
       toast({
         title: "Sign Up Successful",
-        description: "Welcome to Algorooms!"
+        description: "Welcome to OZO TRADE!"
       });
       navigate('/dashboard');
     } else {
@@ -99,7 +99,7 @@ const SignUp = () => {
           <div className="logo-icon">
             <div className="logo-inner"></div>
           </div>
-          <span className="text-2xl font-bold text-gray-900">Algorooms</span>
+          <span className="text-2xl font-bold text-gray-900">OZO TRADE</span>
         </div>
 
         {/* Decorative Elements with parallax */}
@@ -145,7 +145,7 @@ const SignUp = () => {
               All in one place.
             </p>
             <div className="card-url">
-              www.Algorooms.com
+              www.OzoTrade.com
             </div>
             <div className="card-close">
               ×
