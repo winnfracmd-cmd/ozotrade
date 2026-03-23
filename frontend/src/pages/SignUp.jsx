@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, Sparkles } from 'lucide-react';
 import { toast } from '../hooks/use-toast';
+import '../styles/SignIn.css';
 
 const SignUp = () => {
   const navigate = useNavigate();
@@ -15,6 +16,25 @@ const SignUp = () => {
   });
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
+  const heroRef = useRef(null);
+
+  // Parallax mouse movement effect
+  useEffect(() => {
+    const handleMouseMove = (e) => {
+      if (heroRef.current) {
+        const { clientX, clientY } = e;
+        const { innerWidth, innerHeight } = window;
+        const x = (clientX / innerWidth - 0.5) * 20;
+        const y = (clientY / innerHeight - 0.5) * 20;
+        setMousePosition({ x, y });
+      }
+    };
+
+    window.addEventListener('mousemove', handleMouseMove);
+    return () => window.removeEventListener('mousemove', handleMouseMove);
+  }, []);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -28,7 +48,7 @@ const SignUp = () => {
     });
   };
 
-  const handleSignUp = (e) => {
+  const handleSignUp = async (e) => {
     e.preventDefault();
     if (formData.name && formData.email && formData.password && formData.confirmPassword) {
       if (formData.password !== formData.confirmPassword) {
@@ -39,6 +59,10 @@ const SignUp = () => {
         });
         return;
       }
+      setIsLoading(true);
+      // Simulate API call
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      setIsLoading(false);
       toast({
         title: "Sign Up Successful",
         description: "Welcome to Algorooms!"
@@ -54,73 +78,115 @@ const SignUp = () => {
   };
 
   return (
-    <div className="min-h-screen flex">
-      {/* Left Side - Hero Section */}
-      <div className="hidden lg:flex lg:w-[60%] bg-gradient-to-br from-blue-50 via-purple-50 to-blue-100 relative overflow-hidden">
-        {/* Logo */}
-        <div className="absolute top-8 left-12 flex items-center gap-2">
-          <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center transform rotate-45">
-            <div className="w-4 h-4 bg-white transform -rotate-45 clip-triangle"></div>
+    <div className="min-h-screen flex signin-container">
+      {/* Left Side - Advanced Hero Section */}
+      <div 
+        ref={heroRef}
+        className="hidden lg:flex lg:w-[60%] hero-section relative overflow-hidden"
+      >
+        {/* Animated gradient background */}
+        <div className="animated-gradient"></div>
+        
+        {/* Floating particles */}
+        <div className="particles">
+          {[...Array(20)].map((_, i) => (
+            <div key={i} className={`particle particle-${i % 5}`}></div>
+          ))}
+        </div>
+
+        {/* Logo with entrance animation */}
+        <div className="absolute top-8 left-12 flex items-center gap-2 logo-container animate-slide-down">
+          <div className="logo-icon">
+            <div className="logo-inner"></div>
           </div>
           <span className="text-2xl font-bold text-gray-900">Algorooms</span>
         </div>
 
-        {/* Decorative Elements */}
-        <div className="absolute top-40 left-32 text-2xl text-gray-400">×</div>
-        <div className="absolute top-32 right-96 text-2xl text-gray-400">~</div>
-        <div className="absolute bottom-96 left-40 text-2xl text-gray-400">◊</div>
-        <div className="absolute top-80 left-52 text-2xl text-gray-400">—</div>
-        <div className="absolute bottom-72 right-[40%] text-2xl text-gray-400">~</div>
+        {/* Decorative Elements with parallax */}
+        <div 
+          className="decorative-element deco-1"
+          style={{ transform: `translate(${mousePosition.x * 0.5}px, ${mousePosition.y * 0.5}px)` }}
+        >×</div>
+        <div 
+          className="decorative-element deco-2"
+          style={{ transform: `translate(${mousePosition.x * 0.3}px, ${mousePosition.y * 0.3}px)` }}
+        >~</div>
+        <div 
+          className="decorative-element deco-3"
+          style={{ transform: `translate(${mousePosition.x * 0.6}px, ${mousePosition.y * 0.6}px)` }}
+        >◊</div>
+        <div 
+          className="decorative-element deco-4"
+          style={{ transform: `translate(${mousePosition.x * 0.4}px, ${mousePosition.y * 0.4}px)` }}
+        >—</div>
+        <div 
+          className="decorative-element deco-5"
+          style={{ transform: `translate(${mousePosition.x * 0.7}px, ${mousePosition.y * 0.7}px)` }}
+        >~</div>
 
-        {/* Main Content */}
+        {/* Main Content with animations */}
         <div className="flex flex-col justify-center px-24 z-10 relative">
-          <h1 className="text-6xl font-bold text-gray-900 leading-tight mb-12">
+          <h1 className="hero-title animate-fade-in-up">
             Turn ideas<br />
             into winning<br />
-            trades<span className="text-blue-600">.</span>
+            trades<span className="text-glow">.</span>
           </h1>
 
-          {/* Blue Card */}
-          <div className="bg-blue-600 rounded-xl p-8 max-w-md shadow-xl relative">
-            <p className="text-white text-xl font-medium leading-relaxed">
+          {/* Glassmorphism Blue Card with 3D effect */}
+          <div 
+            className="glass-card animate-fade-in-up-delay"
+            style={{ 
+              transform: `perspective(1000px) rotateY(${mousePosition.x * 0.2}deg) rotateX(${-mousePosition.y * 0.2}deg)` 
+            }}
+          >
+            <div className="card-shine"></div>
+            <p className="text-white text-xl font-medium leading-relaxed relative z-10">
               Test. Optimize. Execute.<br />
               All in one place.
             </p>
-            <div className="absolute -right-2 top-1/2 -translate-y-1/2 rotate-90 text-xs text-white opacity-70">
+            <div className="card-url">
               www.Algorooms.com
             </div>
-            <div className="absolute -top-3 -right-3 w-8 h-8 bg-white rounded-full flex items-center justify-center text-gray-600 cursor-pointer">
+            <div className="card-close">
               ×
             </div>
-            <div className="absolute -top-8 right-20 text-gray-400">~</div>
+            <div className="card-deco">~</div>
+            
+            {/* Animated sparkles */}
+            <Sparkles className="sparkle sparkle-1" size={16} />
+            <Sparkles className="sparkle sparkle-2" size={12} />
           </div>
 
-          {/* Bottom Section */}
-          <div className="mt-16 flex items-center justify-between">
+          {/* Bottom Section with animation */}
+          <div className="mt-16 flex items-center justify-between animate-fade-in-up-delay-2">
             <div className="flex gap-2">
-              <span className="text-sm text-gray-700 font-medium">#Trading</span>
-              <span className="text-sm text-gray-700 font-medium">#Stockmarket</span>
-              <span className="text-sm text-gray-700 font-medium">#Strategy</span>
+              <span className="hashtag">#Trading</span>
+              <span className="hashtag">#Stockmarket</span>
+              <span className="hashtag">#Strategy</span>
             </div>
-            <button className="text-gray-900 font-medium hover:text-blue-600 transition-colors">
+            <button className="try-now-btn">
               Try now
+              <span className="btn-arrow">→</span>
             </button>
           </div>
         </div>
       </div>
 
-      {/* Right Side - Sign Up Form */}
-      <div className="w-full lg:w-[40%] bg-white flex items-center justify-center p-8">
-        <div className="w-full max-w-md">
-          <h2 className="text-3xl font-bold text-blue-600 mb-3">Sign Up</h2>
+      {/* Right Side - Advanced Sign Up Form */}
+      <div className="w-full lg:w-[40%] bg-white flex items-center justify-center p-8 form-section">
+        <div className="w-full max-w-md animate-fade-in">
+          <h2 className="form-title">
+            Sign Up
+            <div className="title-underline"></div>
+          </h2>
           <p className="text-gray-600 mb-8">
             Create an account to start adding strategies to your trades!
           </p>
 
-          {/* Google Sign Up Button */}
+          {/* Google Sign Up Button with hover effect */}
           <button
             onClick={handleGoogleSignUp}
-            className="w-full flex items-center justify-center gap-3 bg-white border border-gray-300 rounded-lg py-3 px-4 hover:bg-gray-50 transition-colors mb-6"
+            className="google-btn"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <g clipPath="url(#clip0_140_892)">
@@ -136,88 +202,102 @@ const SignUp = () => {
               </defs>
             </svg>
             <span className="text-gray-700 font-medium">Continue with Google</span>
+            <div className="btn-ripple"></div>
           </button>
 
-          {/* Divider */}
-          <div className="flex items-center gap-4 mb-6">
-            <div className="flex-1 h-px bg-gray-300"></div>
-            <span className="text-gray-500 text-sm">Or</span>
-            <div className="flex-1 h-px bg-gray-300"></div>
+          {/* Animated Divider */}
+          <div className="divider-container">
+            <div className="divider-line"></div>
+            <span className="divider-text">Or</span>
+            <div className="divider-line"></div>
           </div>
 
-          {/* Sign Up Form */}
+          {/* Advanced Sign Up Form */}
           <form onSubmit={handleSignUp}>
-            <div className="mb-4">
+            <div className="mb-4 input-wrapper">
               <Input
                 type="text"
                 name="name"
                 placeholder="Full Name"
                 value={formData.name}
                 onChange={handleInputChange}
-                className="w-full bg-gray-100 border-0 rounded-lg py-3 px-4 focus:ring-2 focus:ring-blue-600"
+                className="advanced-input"
               />
+              <div className="input-focus-border"></div>
             </div>
 
-            <div className="mb-4">
+            <div className="mb-4 input-wrapper">
               <Input
                 type="email"
                 name="email"
                 placeholder="Email Id"
                 value={formData.email}
                 onChange={handleInputChange}
-                className="w-full bg-gray-100 border-0 rounded-lg py-3 px-4 focus:ring-2 focus:ring-blue-600"
+                className="advanced-input"
               />
+              <div className="input-focus-border"></div>
             </div>
 
-            <div className="mb-4 relative">
+            <div className="mb-4 relative input-wrapper">
               <Input
                 type={showPassword ? 'text' : 'password'}
                 name="password"
                 placeholder="Password"
                 value={formData.password}
                 onChange={handleInputChange}
-                className="w-full bg-gray-100 border-0 rounded-lg py-3 px-4 pr-12 focus:ring-2 focus:ring-blue-600"
+                className="advanced-input pr-12"
               />
+              <div className="input-focus-border"></div>
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                className="eye-toggle"
               >
                 {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
               </button>
             </div>
 
-            <div className="mb-6 relative">
+            <div className="mb-6 relative input-wrapper">
               <Input
                 type={showConfirmPassword ? 'text' : 'password'}
                 name="confirmPassword"
                 placeholder="Confirm Password"
                 value={formData.confirmPassword}
                 onChange={handleInputChange}
-                className="w-full bg-gray-100 border-0 rounded-lg py-3 px-4 pr-12 focus:ring-2 focus:ring-blue-600"
+                className="advanced-input pr-12"
               />
+              <div className="input-focus-border"></div>
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                className="eye-toggle"
               >
                 {showConfirmPassword ? <EyeOff size={20} /> : <Eye size={20} />}
               </button>
             </div>
 
-            <Button
+            <button
               type="submit"
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 rounded-lg transition-colors"
+              disabled={isLoading}
+              className="login-btn"
             >
-              Sign Up
-            </Button>
+              {isLoading ? (
+                <>
+                  <div className="loading-spinner"></div>
+                  <span>Creating Account...</span>
+                </>
+              ) : (
+                'Sign Up'
+              )}
+              <div className="btn-glow"></div>
+            </button>
           </form>
 
           <p className="text-center text-gray-600 text-sm mt-6">
             Already have an account?{' '}
             <button
               onClick={() => navigate('/')}
-              className="text-blue-600 font-medium hover:underline"
+              className="signup-link"
             >
               Sign In
             </button>
