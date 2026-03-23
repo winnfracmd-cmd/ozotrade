@@ -1,27 +1,45 @@
-/* Add Broker Page Styles */
+/* Add Broker Page Styles - Matching Reference Design */
 .add-broker-page {
-  max-width: 1400px;
-  margin: 0 auto;
+  max-width: 100%;
+  margin: 0;
+  background: #f8f9fa;
 }
 
 .add-broker-container {
   display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 32px;
-  background: white;
-  border-radius: 16px;
-  overflow: hidden;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  grid-template-columns: 1fr 380px;
+  gap: 0;
+  background: transparent;
+  border-radius: 0;
+  overflow: visible;
+  box-shadow: none;
+  min-height: calc(100vh - 80px);
 }
 
 /* Left Section */
 .broker-selection {
-  padding: 32px;
-  border-right: 1px solid #e5e7eb;
+  padding: 32px 40px;
+  border-right: none;
+  background: white;
+  margin-right: 24px;
+  border-radius: 12px;
 }
 
 .selection-header {
-  margin-bottom: 32px;
+  margin-bottom: 24px;
+}
+
+.page-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1f2937;
+  margin-bottom: 8px;
+}
+
+.page-subtitle {
+  font-size: 14px;
+  color: #6b7280;
+  line-height: 1.5;
 }
 
 .disclaimer-text {
@@ -49,16 +67,21 @@
 .search-input {
   width: 100%;
   padding: 12px 16px 12px 48px;
-  border: 2px solid #e5e7eb;
-  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
   font-size: 15px;
   transition: all 0.3s ease;
+  background: white;
+}
+
+.search-input::placeholder {
+  color: #9ca3af;
 }
 
 .search-input:focus {
   border-color: #3b82f6;
   outline: none;
-  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
 /* Brokers Section */
@@ -67,60 +90,45 @@
 }
 
 .section-subtitle {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 600;
   color: #1f2937;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
 }
 
 .brokers-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
+  gap: 20px;
 }
 
 .broker-card {
   background: white;
   border: 2px solid #e5e7eb;
   border-radius: 12px;
-  padding: 24px 16px;
+  padding: 32px 20px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
   cursor: pointer;
   transition: all 0.3s ease;
   position: relative;
+  min-height: 160px;
 }
 
 .broker-card:hover {
   border-color: #3b82f6;
   background: #f9fafb;
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.15);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.1);
 }
 
 .broker-card.selected {
-  border-color: #2563eb;
+  border-color: #3b82f6;
+  border-width: 2px;
   background: #eff6ff;
-  box-shadow: 0 4px 16px rgba(37, 99, 235, 0.2);
-}
-
-.broker-card.selected::after {
-  content: '✓';
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  width: 24px;
-  height: 24px;
-  background: #2563eb;
-  color: white;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  font-weight: bold;
+  box-shadow: 0 4px 16px rgba(59, 130, 246, 0.15);
 }
 
 .broker-logo {
@@ -131,16 +139,16 @@
   align-items: center;
   justify-content: center;
   border-radius: 12px;
-  background: #f9fafb;
+  background: transparent;
   transition: all 0.3s ease;
 }
 
 .broker-card:hover .broker-logo {
-  transform: scale(1.1);
+  transform: scale(1.05);
 }
 
 .broker-name {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 600;
   color: #1f2937;
   text-align: center;
@@ -148,23 +156,26 @@
 
 /* Right Section */
 .broker-details {
-  padding: 32px;
-  background: #f9fafb;
+  padding: 32px 28px;
+  background: white;
+  border-radius: 12px;
+  margin-right: 24px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 }
 
 .details-header {
-  margin-bottom: 32px;
+  margin-bottom: 24px;
 }
 
 .details-title {
-  font-size: 24px;
+  font-size: 20px;
   font-weight: 700;
   color: #1f2937;
   margin-bottom: 8px;
 }
 
 .details-subtitle {
-  font-size: 15px;
+  font-size: 14px;
   color: #6b7280;
   line-height: 1.5;
 }
@@ -172,10 +183,10 @@
 /* Selected Broker Display */
 .selected-broker-display {
   background: white;
-  border: 2px solid #e5e7eb;
-  border-radius: 12px;
-  padding: 20px;
-  margin-bottom: 32px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 24px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -184,22 +195,22 @@
 .selected-broker-info {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
 }
 
 .selected-broker-logo {
-  width: 56px;
-  height: 56px;
+  width: 48px;
+  height: 48px;
   border-radius: 8px;
-  background: #eff6ff;
+  background: transparent;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 32px;
+  font-size: 28px;
 }
 
 .selected-broker-name {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
   color: #1f2937;
 }
@@ -209,17 +220,19 @@
   align-items: center;
   gap: 6px;
   color: #ef4444;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 500;
   background: none;
   border: none;
   cursor: pointer;
   transition: all 0.3s ease;
+  padding: 4px 8px;
+  border-radius: 4px;
 }
 
 .help-link:hover {
+  background: #fef2f2;
   color: #dc2626;
-  text-decoration: underline;
 }
 
 /* Form */
@@ -236,7 +249,7 @@
 }
 
 .form-label {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   color: #374151;
   display: flex;
@@ -247,40 +260,47 @@
 .info-icon {
   color: #9ca3af;
   cursor: help;
+  font-size: 16px;
 }
 
 .form-input {
-  padding: 12px 16px;
-  border: 2px solid #e5e7eb;
+  padding: 12px 14px;
+  border: 1px solid #e5e7eb;
   border-radius: 8px;
-  font-size: 15px;
+  font-size: 14px;
   transition: all 0.3s ease;
   background: white;
+}
+
+.form-input::placeholder {
+  color: #9ca3af;
 }
 
 .form-input:focus {
   border-color: #3b82f6;
   outline: none;
-  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
 }
 
 .url-input-group {
   display: flex;
   gap: 8px;
+  align-items: center;
 }
 
 .url-input {
   flex: 1;
-  color: #6b7280;
+  color: #3b82f6;
+  font-size: 13px;
 }
 
 .copy-btn {
-  width: 44px;
-  height: 44px;
-  background: #2563eb;
-  color: white;
-  border: none;
-  border-radius: 8px;
+  width: 36px;
+  height: 36px;
+  background: transparent;
+  color: #6b7280;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -290,12 +310,13 @@
 }
 
 .copy-btn:hover {
-  background: #1d4ed8;
-  transform: scale(1.05);
+  background: #f3f4f6;
+  border-color: #d1d5db;
+  color: #3b82f6;
 }
 
 .submit-btn {
-  background: #2563eb;
+  background: #3b82f6;
   color: white;
   font-weight: 600;
   padding: 14px 32px;
@@ -308,33 +329,27 @@
 }
 
 .submit-btn:hover {
-  background: #1d4ed8;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.3);
+  background: #2563eb;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
 }
 
-@media (max-width: 1024px) {
-  .add-broker-container {
-    grid-template-columns: 1fr;
-  }
-  
-  .broker-selection {
-    border-right: none;
-    border-bottom: 1px solid #e5e7eb;
-  }
-  
-  .brokers-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-/* Dark Mode Styles for Add Broker Page */
-.dark .add-broker-container {
-  background: #1a1a1b;
+/* Dark Mode Styles */
+.dark .add-broker-page {
+  background: #0f0f10;
 }
 
 .dark .broker-selection {
-  border-right: 1px solid #2d2d2f;
+  background: #1a1a1b;
+  border-color: #2d2d2f;
+}
+
+.dark .page-title {
+  color: #e5e7eb;
+}
+
+.dark .page-subtitle {
+  color: #9ca3af;
 }
 
 .dark .disclaimer-text {
@@ -383,7 +398,7 @@
 }
 
 .dark .broker-details {
-  background: #0f0f10;
+  background: #1a1a1b;
 }
 
 .dark .details-title {
@@ -411,6 +426,10 @@
   color: #ef4444;
 }
 
+.dark .help-link:hover {
+  background: #2d1f1f;
+}
+
 .dark .form-label {
   color: #d1d5db;
 }
@@ -431,5 +450,42 @@
 }
 
 .dark .url-input {
+  color: #60a5fa;
+}
+
+.dark .copy-btn {
+  background: #2d2d2f;
+  border-color: #3d3d3f;
   color: #9ca3af;
+}
+
+.dark .copy-btn:hover {
+  background: #3d3d3f;
+  color: #3b82f6;
+}
+
+@media (max-width: 1400px) {
+  .brokers-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 1024px) {
+  .add-broker-container {
+    grid-template-columns: 1fr;
+  }
+  
+  .broker-selection {
+    border-right: none;
+    margin-right: 0;
+    margin-bottom: 24px;
+  }
+  
+  .broker-details {
+    margin-right: 0;
+  }
+  
+  .brokers-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
