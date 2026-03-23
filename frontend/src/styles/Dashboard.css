@@ -526,6 +526,23 @@
 }
 
 .dark .support-section {
+
+.dark .broker-card {
+  background: linear-gradient(135deg, #1e3a5f 0%, #1a3b5c 100%);
+}
+
+.dark .broker-title {
+  color: #ffffff;
+}
+
+.dark .broker-subtitle {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.dark .broker-badge {
+  background: rgba(37, 99, 235, 0.9);
+}
+
   background: #1a1a1b;
   border-color: #3d3d3f;
 }
