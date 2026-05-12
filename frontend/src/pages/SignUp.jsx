@@ -23,7 +23,7 @@ const SignUp = () => {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const heroRef = useRef(null);
 
-  // Parallax mouse movement effect - using callback to avoid false dependency warnings
+  // Parallax mouse movement effect
   useEffect(() => {
     const handleMouseMove = (e) => {
       const { clientX, clientY } = e;
@@ -35,7 +35,8 @@ const SignUp = () => {
 
     window.addEventListener('mousemove', handleMouseMove);
     return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, []); // Empty deps array is correct - setup listener once on mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // Empty deps is correct - event handler doesn't depend on external values
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
