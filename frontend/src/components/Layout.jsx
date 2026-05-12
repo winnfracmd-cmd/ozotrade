@@ -13,14 +13,14 @@ const Layout = () => {
     return saved === 'true';
   });
 
-  // Apply dark mode on mount
+  // Apply dark mode on mount and when isDarkMode changes
   useEffect(() => {
     if (isDarkMode) {
       document.documentElement.classList.add('dark');
     } else {
       document.documentElement.classList.remove('dark');
     }
-  }, []);
+  }, [isDarkMode]);
 
   // Toggle dark mode and apply to document
   const toggleDarkMode = () => {

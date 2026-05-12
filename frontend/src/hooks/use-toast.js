@@ -143,7 +143,7 @@ function useToast() {
         listeners.splice(index, 1)
       }
     };
-  }, [state])
+  }, [setState]); // Added setState dependency
 
   return {
     ...state,

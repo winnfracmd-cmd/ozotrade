@@ -6,6 +6,9 @@ import { Eye, EyeOff, Sparkles } from 'lucide-react';
 import { toast } from '../hooks/use-toast';
 import '../styles/SignIn.css';
 
+// Constants
+const LOADING_DELAY_MS = 1500;
+
 const SignIn = () => {
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
@@ -31,7 +34,7 @@ const SignIn = () => {
 
     window.addEventListener('mousemove', handleMouseMove);
     return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, []);
+  }, []); // Empty dependency array is correct here - setup once on mount
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -50,7 +53,7 @@ const SignIn = () => {
     if (formData.email && formData.password) {
       setIsLoading(true);
       // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      await new Promise(resolve => setTimeout(resolve, LOADING_DELAY_MS));
       setIsLoading(false);
       toast({
         title: "Sign In Successful",
@@ -79,7 +82,7 @@ const SignIn = () => {
         {/* Floating particles */}
         <div className="particles">
           {[...Array(20)].map((_, i) => (
-            <div key={i} className={`particle particle-${i % 5}`}></div>
+            <div key={`particle-${i}`} className={`particle particle-${i % 5}`}></div>
           ))}
         </div>
 

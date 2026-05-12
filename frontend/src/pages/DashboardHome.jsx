@@ -106,8 +106,8 @@ const DashboardHome = () => {
         <div className="join-section">
           <h2 className="section-title">Join Us</h2>
           <div className="social-channels">
-            {socialChannels.map((channel, index) => (
-              <div key={index} className="social-item">
+            {socialChannels.map((channel) => (
+              <div key={channel.name} className="social-item">
                 <div className={`social-icon ${channel.color}`}>
                   {channel.icon}
                 </div>
