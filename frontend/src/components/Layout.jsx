@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
-import { LayoutDashboard, Link2, TrendingUp, Layers, BarChart3, FileText, CreditCard, ChevronLeft, ChevronRight, Bell, Moon, Sun, Copy } from 'lucide-react';
+import { LayoutDashboard, Link2, TrendingUp, Layers, BarChart3, FileText, CreditCard, ChevronLeft, ChevronRight, Bell, Moon, Sun, Copy, LogOut } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import '../styles/Layout.css';
 
 const Layout = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { user, logout } = useAuth();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(() => {
     // Check localStorage for saved preference
@@ -32,6 +34,11 @@ const Layout = () => {
     } else {
       document.documentElement.classList.remove('dark');
     }
+  };
+
+  const handleLogout = async () => {
+    await logout();
+    navigate('/');
   };
 
   const menuItems = [
@@ -87,14 +94,24 @@ const Layout = () => {
         {/* User Profile */}
         <div className="sidebar-footer">
           <div className="user-profile">
-            <div className="user-avatar">W</div>
+            <div className="user-avatar">{user?.name?.charAt(0) || 'U'}</div>
             {!sidebarCollapsed && (
               <div className="user-info">
-                <div className="user-id">AR459245</div>
-                <div className="user-broker">WINNFRA GLOBAL</div>
+                <div className="user-id">{user?.email || 'User'}</div>
+                <div className="user-broker">{user?.name || 'OZO TRADE'}</div>
               </div>
             )}
           </div>
+          {!sidebarCollapsed && (
+            <button 
+              onClick={handleLogout}
+              className="logout-btn"
+              title="Logout"
+            >
+              <LogOut size={18} />
+              <span>Logout</span>
+            </button>
+          )}
         </div>
       </aside>
 
