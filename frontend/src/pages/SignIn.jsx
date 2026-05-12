@@ -21,7 +21,7 @@ const SignIn = () => {
   const heroRef = useRef(null);
 
   // Parallax mouse movement effect
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  /* eslint-disable react-hooks/exhaustive-deps */
   useEffect(() => {
     const handleMouseMove = (e) => {
       const { clientX, clientY } = e;
@@ -34,6 +34,7 @@ const SignIn = () => {
     window.addEventListener('mousemove', handleMouseMove);
     return () => window.removeEventListener('mousemove', handleMouseMove);
   }, []); // Empty deps is correct - event handler doesn't depend on external values
+  /* eslint-enable react-hooks/exhaustive-deps */
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
