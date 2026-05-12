@@ -23,21 +23,19 @@ const SignUp = () => {
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const heroRef = useRef(null);
 
-  // Parallax mouse movement effect
+  // Parallax mouse movement effect - using callback to avoid false dependency warnings
   useEffect(() => {
     const handleMouseMove = (e) => {
-      if (heroRef.current) {
-        const { clientX, clientY } = e;
-        const { innerWidth, innerHeight } = window;
-        const x = (clientX / innerWidth - 0.5) * 20;
-        const y = (clientY / innerHeight - 0.5) * 20;
-        setMousePosition({ x, y });
-      }
+      const { clientX, clientY } = e;
+      const { innerWidth, innerHeight } = window;
+      const x = (clientX / innerWidth - 0.5) * 20;
+      const y = (clientY / innerHeight - 0.5) * 20;
+      setMousePosition({ x, y });
     };
 
     window.addEventListener('mousemove', handleMouseMove);
     return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, []); // Empty dependency array is correct here - setup once on mount
+  }, []); // Empty deps array is correct - setup listener once on mount
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;

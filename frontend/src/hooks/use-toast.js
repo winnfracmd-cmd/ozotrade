@@ -136,14 +136,18 @@ function useToast() {
   const [state, setState] = React.useState(memoryState)
 
   React.useEffect(() => {
+    // Add this setState to listeners array
     listeners.push(setState)
+    
+    // Cleanup function to remove setState from listeners
     return () => {
       const index = listeners.indexOf(setState)
       if (index > -1) {
         listeners.splice(index, 1)
       }
     };
-  }, [setState]); // Added setState dependency
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // Empty deps is correct - we want to register/unregister only on mount/unmount
 
   return {
     ...state,
