@@ -50,6 +50,15 @@ async def root() -> Dict[str, str]:
 
 @api_router.post("/status", response_model=StatusCheck)
 async def create_status_check(input: StatusCheckCreate) -> StatusCheck:
+    status_dict = input.model_dump()
+    status_obj = StatusCheck(**status_dict)
+    
+    # Convert to dict and serialize datetime to ISO string for MongoDB
+    doc = status_obj.model_dump()
+    doc['timestamp'] = doc['timestamp'].isoformat()
+    
+    _ = await db.status_checks.insert_one(doc)
+    return status_obj
 
 # Auth Endpoints
 @api_router.post("/auth/session")
@@ -126,16 +135,6 @@ async def logout(
     )
     
     return {"message": "Logged out successfully"}
-
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
-    
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
-    
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
 
 @api_router.get("/status", response_model=List[StatusCheck])
 async def get_status_checks() -> List[Dict[str, Any]]:

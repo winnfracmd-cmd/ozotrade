@@ -1,0 +1,36 @@
+{
+  "summary": "Smoke test after IndentationError fix in backend/server.py. Backend, auth endpoints, and frontend UI verified. Full OAuth flow not tested (no static credentials — Emergent Google OAuth).",
+  "tested_scope": ["backend", "frontend", "integration"],
+  "passed": [
+    "GET /api/ returns 200 with {'message':'Hello World'} (IndentationError fix verified — backend starts successfully)",
+    "GET /api/auth/me returns 401 unauthenticated (endpoint reachable, correct behavior)",
+    "POST /api/auth/logout returns 200",
+    "POST /api/auth/session returns 400 on empty body (endpoint reachable, validation works)",
+    "Frontend landing page loads at / with OZO TRADE branding, hero section, and Sign In panel",
+    "SignIn page renders 'Continue with Google' button (Google OAuth entrypoint present)",
+    "/dashboard route configured and correctly redirects unauthenticated users back to / (ProtectedRoute works)",
+    "supervisor: backend + frontend + mongodb all RUNNING"
+  ],
+  "failed": [
+    {
+      "area": "frontend/theme",
+      "issue": "Dark/light mode toggle not found on public pages (landing, /signin). Could not verify toggle functionality.",
+      "evidence": "Playwright query for [data-testid*='theme'|'dark'], aria-label*='theme'|'mode' returned no elements on / and /signin.",
+      "priority": "LOW"
+    },
+    {
+      "area": "auth/integration",
+      "issue": "Full Google OAuth flow not testable — Emergent-managed auth, no static test credentials available (per /app/memory/test_credentials.md).",
+      "evidence": "test_credentials.md states 'No static test credentials available. Authentication requires actual Google OAuth flow.'",
+      "priority": "LOW"
+    }
+  ],
+  "action_items": [
+    "If theme toggle is expected on public pages, ensure it renders on landing/signin (or confirm it's dashboard-only).",
+    "For end-to-end OAuth verification, main agent should either provide mock session_id path or migrate to direct Google OAuth as user requested."
+  ],
+  "success_rate": {"backend": "100%", "frontend": "90%"},
+  "retest_needed": false,
+  "full_testing_deferred": true,
+  "test_credentials": "Read from /app/memory/test_credentials.md — no static credentials; OAuth-only auth."
+}
