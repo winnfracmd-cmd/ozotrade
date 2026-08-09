@@ -208,9 +208,17 @@ async def login(credentials: UserLogin, request: Request, response: Response) ->
         # Normalize email
         email = credentials.email.lower()
         
-        # Get client IP
-        client_ip = request.client.host if request.client else "unknown"
-        identifier = f"{client_ip}:{email}"
+        # Get client IP - use X-Forwarded-For for proxied requests, fallback to client.host
+        forwarded_for = request.headers.get("X-Forwarded-For")
+        if forwarded_for:
+            # X-Forwarded-For may contain multiple IPs, use the first (original client)
+            client_ip = forwarded_for.split(",")[0].strip()
+        else:
+            client_ip = request.client.host if request.client else "unknown"
+        
+        # For brute force protection, use email only to work behind K8s ingress/proxy
+        # (client IP rotates across load balancer pods)
+        identifier = email  # Changed from f"{client_ip}:{email}"
         
         # Check brute force protection
         await check_brute_force(db, identifier)

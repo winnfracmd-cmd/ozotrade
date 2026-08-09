@@ -1,91 +1,151 @@
-# Auth-Gated App Testing Playbook
+# Authentication Testing Playbook for OZO TRADE
 
-## Step 1: Create Test User & Session
+## MongoDB Verification
+
+### Check Admin User
 ```bash
-mongosh --eval "
-use('test_database');
-var userId = 'test-user-' + Date.now();
-var sessionToken = 'test_session_' + Date.now();
-db.users.insertOne({
-  user_id: userId,  // Custom UUID field (MongoDB's _id is separate/internal)
-  email: 'test.user.' + Date.now() + '@example.com',
-  name: 'Test User',
-  picture: 'https://via.placeholder.com/150',
-  created_at: new Date()
-});
-db.user_sessions.insertOne({
-  user_id: userId,  // Must match user.user_id exactly
-  session_token: sessionToken,
-  expires_at: new Date(Date.now() + 7*24*60*60*1000),
-  created_at: new Date()
-});
-print('Session token: ' + sessionToken);
-print('User ID: ' + userId);
-"
+mongosh
+use test_database
+db.users.find({role: "admin"}).pretty()
+db.users.findOne({role: "admin"}, {password_hash: 1})
 ```
 
-## Step 2: Test Backend API
+**Expected**: Admin user exists with:
+- email: "admin@ozotrade.com"
+- password_hash starts with "$2b$" (bcrypt format)
+- role: "admin"
+
+### Check Indexes
 ```bash
-# Test auth endpoint
-curl -X GET "https://your-app.com/api/auth/me" \
-  -H "Authorization: Bearer YOUR_SESSION_TOKEN"
-
-# Test protected endpoints
-curl -X GET "https://your-app.com/api/habits" \
-  -H "Authorization: Bearer YOUR_SESSION_TOKEN"
-
-curl -X POST "https://your-app.com/api/habits" \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer YOUR_SESSION_TOKEN" \
-  -d '{"name": "Test Habit", "color": "#3B82F6"}'
+db.users.getIndexes()
+db.login_attempts.getIndexes()
+db.password_reset_tokens.getIndexes()
 ```
 
-## Step 3: Browser Testing
-```javascript
-// Set cookie and navigate
-await page.context.add_cookies([{
-    "name": "session_token",
-    "value": "YOUR_SESSION_TOKEN",
-    "domain": "your-app.com",
-    "path": "/",
-    "httpOnly": true,
-    "secure": true,
-    "sameSite": "None"
-}]);
-await page.goto("https://your-app.com");
-```
+**Expected**:
+- users.email (unique)
+- login_attempts.identifier
+- password_reset_tokens.expires_at (TTL index)
 
-## Quick Debug
+## API Testing
+
+### 1. Registration Test
 ```bash
-# Check data format
-mongosh --eval "
-use('test_database');
-db.users.find().limit(2).pretty();
-db.user_sessions.find().limit(2).pretty();
-"
-
-# Clean test data
-mongosh --eval "
-use('test_database');
-db.users.deleteMany({email: /test\.user\./});
-db.user_sessions.deleteMany({session_token: /test_session/});
-"
+API_URL="https://code-rooms.preview.emergentagent.com"
+curl -c cookies.txt -X POST "$API_URL/api/auth/register" \\
+  -H "Content-Type: application/json" \\
+  -d '{"email":"testuser@example.com","password":"Test@123","name":"Test User"}'
 ```
 
-## Checklist
-- [ ] User document has user_id field (custom UUID, MongoDB's _id is separate)
-- [ ] Session user_id matches user's user_id exactly
-- [ ] All queries use `{"_id": 0}` projection to exclude MongoDB's _id
-- [ ] Backend queries use user_id (not _id or id)
-- [ ] API returns user data with user_id field (not 401/404)
-- [ ] Browser loads dashboard (not login page)
+**Expected**: Returns user object with _id, email, name, role. Sets access_token and refresh_token cookies.
 
-## Success Indicators
-✅ /api/auth/me returns user data
-✅ Dashboard loads without redirect
-✅ CRUD operations work
+### 2. Login Test
+```bash
+curl -c cookies.txt -X POST "$API_URL/api/auth/login" \\
+  -H "Content-Type: application/json" \\
+  -d '{"email":"admin@ozotrade.com","password":"Admin@123"}'
+```
 
-## Failure Indicators
-❌ "User not found" errors
-❌ 401 Unauthorized responses
-❌ Redirect to login page
+**Expected**: Returns user object and sets httpOnly cookies (access_token, refresh_token)
+
+### 3. Get Current User Test
+```bash
+curl -b cookies.txt "$API_URL/api/auth/me"
+```
+
+**Expected**: Returns authenticated user's data using cookies
+
+### 4. Logout Test
+```bash
+curl -b cookies.txt -c cookies.txt -X POST "$API_URL/api/auth/logout"
+```
+
+**Expected**: Returns success message and deletes cookies
+
+### 5. Brute Force Protection Test
+```bash
+for i in {1..6}; do
+  curl -X POST "$API_URL/api/auth/login" \\
+    -H "Content-Type: application/json" \\
+    -d '{"email":"test@example.com","password":"wrongpassword"}'
+  echo ""
+done
+```
+
+**Expected**: First 5 attempts return "Invalid email or password". 6th attempt returns "Too many failed attempts. Try again in X minutes."
+
+### 6. Forgot Password Test
+```bash
+curl -X POST "$API_URL/api/auth/forgot-password" \\
+  -H "Content-Type: application/json" \\
+  -d '{"email":"admin@ozotrade.com"}'
+```
+
+**Expected**: Returns success message. Check backend logs for reset token/link.
+
+### 7. Reset Password Test
+```bash
+# Get token from backend logs first
+TOKEN="<token_from_logs>"
+curl -X POST "$API_URL/api/auth/reset-password" \\
+  -H "Content-Type: application/json" \\
+  -d '{"token":"'$TOKEN'","new_password":"NewPassword@123"}'
+```
+
+**Expected**: Returns success message. Login with new password should work.
+
+## Frontend Testing
+
+### Pages to Verify
+1. **Sign In** (`/signin`)
+   - Email and password inputs
+   - "Forgot Password?" link
+   - "Sign Up" link
+   - Login button
+
+2. **Sign Up** (`/signup`)
+   - Name, email, password, confirm password inputs
+   - "Sign In" link
+   - Sign up button
+
+3. **Forgot Password** (`/forgot-password`)
+   - Email input
+   - "Back to Sign In" link
+   - Send reset link button
+
+4. **Reset Password** (`/reset-password?token=xxx`)
+   - New password and confirm password inputs
+   - Reset password button
+
+### E2E Flow Test
+1. Navigate to `/signup`
+2. Register new user with email/password
+3. Should redirect to `/dashboard`
+4. Logout
+5. Navigate to `/signin`
+6. Login with same credentials
+7. Should redirect to `/dashboard`
+
+## Test Credentials
+
+From `/app/memory/test_credentials.md`:
+- **Admin**: admin@ozotrade.com / Admin@123
+- **Test User**: Create during testing (e.g., testuser@example.com / Test@123)
+
+## Common Issues
+
+1. **CORS errors from localhost:3000**
+   - Use deployed URL in browser instead
+   - Or test APIs directly with curl
+
+2. **Cookies not being set**
+   - Check `secure: true, samesite: "none"` in cookie settings
+   - Requires HTTPS in production
+
+3. **JWT token expired**
+   - Access tokens expire in 15 minutes
+   - Use refresh token endpoint to get new access token
+
+4. **Password hash not working**
+   - Verify bcrypt is installed: `pip list | grep bcrypt`
+   - Check password_hash starts with "$2b$"
