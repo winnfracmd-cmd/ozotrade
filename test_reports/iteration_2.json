@@ -1,0 +1,28 @@
+{
+  "summary": "Tested JWT-based email/password auth backend and frontend. Register, login (admin + new user), /auth/me with httpOnly cookies, and logout all work. SignIn, SignUp, ForgotPassword, ResetPassword pages render and login redirects to /dashboard. Brute force protection is INEFFECTIVE behind K8s ingress because request.client.host records the pod-level IP (varies per request across LB pods), so attempts split across identifiers and never hit the 5-attempt threshold.",
+  "tested_scope": ["backend", "frontend", "auth", "integration"],
+  "passed": [
+    "POST /api/auth/register -> 200, user object returned",
+    "POST /api/auth/login (admin@ozotrade.com/Admin@123) -> 200, sets access/refresh cookies",
+    "GET /api/auth/me with cookies -> 200, returns admin profile",
+    "POST /api/auth/logout -> 200",
+    "Frontend /signin loads OZO TRADE UI with email/password form",
+    "Login via UI redirects to /dashboard",
+    "Frontend /forgot-password renders email input",
+    "Frontend /reset-password renders password input"
+  ],
+  "failed": [
+    {
+      "area": "backend/brute-force-protection",
+      "issue": "Account is NOT locked after 5 failed attempts. 6 wrong-password attempts on admin@ozotrade.com from the same client all returned 401 and the 7th correct-password attempt logged in successfully.",
+      "evidence": "MongoDB login_attempts collection shows entries split across multiple upstream IPs (e.g., 10.208.135.194:admin@ozotrade.com attempts=3, 10.208.135.198:bruteforce@test.com attempts=3). K8s ingress rotates client IPs so identifier `{client_ip}:{email}` never accumulates >=5. Fix: use X-Forwarded-For header (first IP) or key on email only, in server.py line 212-213.",
+      "priority": "HIGH"
+    }
+  ],
+  "action_items": [
+    "In /app/backend/server.py login handler, derive client_ip from X-Forwarded-For header (fallback to request.client.host) OR track brute force by email alone, so lockout works behind the preview ingress/proxy."
+  ],
+  "success_rate": {"backend": "80%", "frontend": "100%"},
+  "retest_needed": true,
+  "full_testing_deferred": true
+}

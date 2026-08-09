@@ -14,6 +14,16 @@ export const useAuth = () => {
   return context;
 };
 
+// Helper to format API error details
+function formatApiErrorDetail(detail) {
+  if (detail == null) return "Something went wrong. Please try again.";
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail))
+    return detail.map((e) => (e && typeof e.msg === "string" ? e.msg : JSON.stringify(e))).filter(Boolean).join(" ");
+  if (detail && typeof detail.msg === "string") return detail.msg;
+  return String(detail);
+}
+
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -32,14 +42,38 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   useEffect(() => {
-    // CRITICAL: If returning from OAuth callback, skip the /me check.
-    // AuthCallback will exchange the session_id and establish the session first.
-    if (window.location.hash?.includes('session_id=')) {
-      setLoading(false);
-      return;
-    }
     checkAuth();
   }, [checkAuth]);
+
+  const login = async (email, password) => {
+    try {
+      const { data } = await axios.post(
+        `${API}/auth/login`,
+        { email, password },
+        { withCredentials: true }
+      );
+      setUser(data);
+      return { success: true };
+    } catch (error) {
+      const errorMsg = formatApiErrorDetail(error.response?.data?.detail) || error.message;
+      return { success: false, error: errorMsg };
+    }
+  };
+
+  const register = async (email, password, name) => {
+    try {
+      const { data } = await axios.post(
+        `${API}/auth/register`,
+        { email, password, name },
+        { withCredentials: true }
+      );
+      setUser(data);
+      return { success: true };
+    } catch (error) {
+      const errorMsg = formatApiErrorDetail(error.response?.data?.detail) || error.message;
+      return { success: false, error: errorMsg };
+    }
+  };
 
   const logout = async () => {
     try {
@@ -52,11 +86,35 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const forgotPassword = async (email) => {
+    try {
+      await axios.post(`${API}/auth/forgot-password`, { email });
+      return { success: true };
+    } catch (error) {
+      const errorMsg = formatApiErrorDetail(error.response?.data?.detail) || error.message;
+      return { success: false, error: errorMsg };
+    }
+  };
+
+  const resetPassword = async (token, newPassword) => {
+    try {
+      await axios.post(`${API}/auth/reset-password`, { token, new_password: newPassword });
+      return { success: true };
+    } catch (error) {
+      const errorMsg = formatApiErrorDetail(error.response?.data?.detail) || error.message;
+      return { success: false, error: errorMsg };
+    }
+  };
+
   const value = {
     user,
     setUser,
     loading,
+    login,
+    register,
     logout,
+    forgotPassword,
+    resetPassword,
     isAuthenticated: !!user
   };
 
