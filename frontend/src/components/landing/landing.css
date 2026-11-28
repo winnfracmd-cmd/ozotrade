@@ -1,0 +1,66 @@
+.oz-root {
+  --oz-bg: #080B12;
+  --oz-bg2: #101722;
+  --oz-card: #141E2B;
+  --oz-green: #00D68F;
+  --oz-blue: #00A8FF;
+  --oz-muted: #9AA7B7;
+  --oz-border: #243244;
+  background: var(--oz-bg);
+  color: #fff;
+  font-family: "Manrope", "Inter", system-ui, sans-serif;
+  overflow-x: clip;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+.oz-root ::selection { background: rgba(0, 214, 143, 0.35); color: #fff; }
+.oz-root a:focus-visible, .oz-root button:focus-visible, .oz-root summary:focus-visible {
+  outline: 2px solid var(--oz-green); outline-offset: 3px; border-radius: 10px;
+}
+.oz-h1 { font-size: clamp(2.35rem, 10.5vw, 4.6rem); line-height: 1.02; letter-spacing: -0.035em; font-weight: 800; }
+.oz-h2 { font-size: clamp(1.75rem, 7.4vw, 3rem); line-height: 1.08; letter-spacing: -0.03em; font-weight: 800; }
+.oz-eyebrow { font-size: 0.75rem; letter-spacing: 0.18em; font-weight: 700; text-transform: uppercase; color: var(--oz-green); }
+.oz-muted { color: var(--oz-muted); }
+.oz-grad-text { background: linear-gradient(92deg, #00D68F 0%, #00A8FF 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.oz-card { background: var(--oz-card); border: 1px solid var(--oz-border); border-radius: 20px; }
+.oz-section { padding: 88px 20px; position: relative; }
+@media (min-width: 768px) { .oz-section { padding: 120px 40px; } }
+.oz-container { max-width: 1200px; margin: 0 auto; }
+.oz-grid-bg {
+  background-image: linear-gradient(rgba(36,50,68,0.35) 1px, transparent 1px), linear-gradient(90deg, rgba(36,50,68,0.35) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at 50% 0%, #000 20%, transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 0%, #000 20%, transparent 70%);
+}
+.oz-glow { position: absolute; border-radius: 9999px; filter: blur(80px); pointer-events: none; }
+.oz-noise::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.oz-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 24px; border-radius: 14px; font-weight: 700; font-size: 1rem; transition: transform .2s ease, background-color .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.oz-btn:active { transform: scale(0.97); }
+.oz-btn-primary { background: var(--oz-green); color: #04150E; box-shadow: 0 10px 30px -10px rgba(0,214,143,.7); }
+.oz-btn-primary:hover { background: #19E39E; box-shadow: 0 14px 40px -10px rgba(0,214,143,.85); }
+.oz-btn-ghost { background: rgba(255,255,255,0.03); color: #fff; border: 1px solid var(--oz-border); }
+.oz-btn-ghost:hover { border-color: #3a4f6a; background: rgba(255,255,255,0.06); }
+.oz-reveal { opacity: 0; transform: translateY(18px); animation: ozUp .8s cubic-bezier(.2,.7,.2,1) forwards; }
+@keyframes ozUp { to { opacity: 1; transform: none; } }
+.oz-draw { stroke-dasharray: 600; stroke-dashoffset: 600; animation: ozDraw 2.2s ease forwards .4s; }
+@keyframes ozDraw { to { stroke-dashoffset: 0; } }
+.oz-pulse { animation: ozPulse 2s ease-in-out infinite; }
+@keyframes ozPulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+.oz-spin-slow { animation: ozSpin 28s linear infinite; transform-origin: center; }
+@keyframes ozSpin { to { transform: rotate(360deg); } }
+.oz-scroll { scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-snap-type: x mandatory; }
+.oz-scroll::-webkit-scrollbar { display: none; }
+.oz-safe-top { padding-top: env(safe-area-inset-top); }
+.oz-safe-bottom { padding-bottom: calc(env(safe-area-inset-bottom) + 24px); }
+.oz-root details > summary { list-style: none; }
+.oz-root details > summary::-webkit-details-marker { display: none; }
+.oz-root details[open] .oz-chev { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  .oz-root *, .oz-root *::before, .oz-root *::after { animation: none !important; transition: none !important; }
+  .oz-reveal { opacity: 1; transform: none; }
+  .oz-draw { stroke-dashoffset: 0; }
+}
