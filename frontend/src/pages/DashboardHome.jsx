@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui/button';
 import { ChevronLeft, ChevronRight, MessageCircle, Phone } from 'lucide-react';
 import '../styles/Dashboard.css';
+import { ReferralCard } from '../components/dashboard/ReferralCard';
+import { TeamList } from '../components/dashboard/TeamList';
 
 const DashboardHome = () => {
   const navigate = useNavigate();
@@ -30,6 +32,11 @@ const DashboardHome = () => {
             <option>No broker selected</option>
           </select>
         </div>
+      </div>
+
+      <div className="mb-6 grid gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <ReferralCard />
+        <TeamList limit={5} />
       </div>
 
       {/* Main Content Grid */}

@@ -1,7 +1,7 @@
 import { BrandLogo } from './BrandLogo';
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
-import { LayoutDashboard, Link2, TrendingUp, Layers, BarChart3, FileText, CreditCard, ChevronLeft, ChevronRight, Bell, Moon, Sun, Copy, LogOut } from 'lucide-react';
+import { LayoutDashboard, Link2, TrendingUp, Layers, BarChart3, FileText, CreditCard, ChevronLeft, ChevronRight, Bell, Moon, Sun, Copy, LogOut, Users } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import '../styles/Layout.css';
 
@@ -44,6 +44,7 @@ const Layout = () => {
 
   const menuItems = [
     { icon: LayoutDashboard, label: 'Dashboard', path: '/dashboard' },
+    { icon: Users, label: 'My Team', path: '/team' },
     { icon: Link2, label: 'Broker', path: '/broker' },
     { icon: TrendingUp, label: 'Strategy Builder', path: '/strategy-builder' },
     { icon: Layers, label: 'Strategies', path: '/strategies' },

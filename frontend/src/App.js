@@ -2,6 +2,7 @@ import React from "react";
 import "./App.css";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Landing from "./pages/Landing";
+import TeamPage from "./pages/TeamPage";
 import SignIn from "./pages/SignIn";
 import SignUp from "./pages/SignUp";
 import ForgotPassword from "./pages/ForgotPassword";
@@ -38,6 +39,9 @@ function App() {
             {/* Protected Routes with Layout */}
             <Route path="/dashboard" element={<ProtectedRoute><Layout /></ProtectedRoute>}>
               <Route index element={<DashboardHome />} />
+            </Route>
+            <Route path="/team" element={<ProtectedRoute><Layout /></ProtectedRoute>}>
+              <Route index element={<TeamPage />} />
             </Route>
             <Route path="/broker" element={<ProtectedRoute><Layout /></ProtectedRoute>}>
               <Route index element={<BrokerPage />} />

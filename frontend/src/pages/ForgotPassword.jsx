@@ -1,122 +1,56 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BrandLogo } from '../components/BrandLogo';
+import { Mail, Loader2, ArrowLeft, MailCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { Button } from '../components/ui/button';
-import { Input } from '../components/ui/input';
-import { AlertCircle, CheckCircle, ArrowLeft } from 'lucide-react';
+import { AuthShell } from '../components/auth/AuthShell';
+import { AuthField, AuthError, AuthHeading } from '../components/auth/AuthField';
 
 const ForgotPassword = () => {
   const { forgotPassword } = useAuth();
   const [email, setEmail] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState(false);
+  const [sent, setSent] = useState(false);
 
-  const handleSubmit = async (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-    setError('');
-    setSuccess(false);
-
-    if (!email) {
-      setError('Please enter your email');
-      return;
-    }
-
-    setIsLoading(true);
-    const result = await forgotPassword(email);
-    setIsLoading(false);
-
-    if (result.success) {
-      setSuccess(true);
-    } else {
-      setError(result.error || 'Failed to send reset link');
-    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) { setError('Enter a valid email address'); return; }
+    setLoading(true);
+    const res = await forgotPassword(email.trim().toLowerCase());
+    setLoading(false);
+    if (res.success) setSent(true); else setError(res.error || 'Failed to send reset link');
   };
 
+  const back = (
+    <Link to="/signin" data-testid="forgot-back-login" className="oz-btn oz-btn-ghost w-full"><ArrowLeft className="h-4 w-4" /> Back to Login</Link>
+  );
+
+  if (sent) {
+    return (
+      <AuthShell>
+        <section data-testid="forgot-success" className="oz-reveal">
+          <MailCheck className="h-14 w-14 text-[#00D68F]" aria-hidden="true" />
+          <h1 className="mt-5 text-[clamp(1.75rem,7vw,2.25rem)] font-extrabold leading-tight tracking-tight">Check your email</h1>
+          <p className="oz-muted mt-2 text-base">If an account exists for <span className="font-semibold text-white">{email}</span>, a password reset link will arrive shortly.</p>
+          <div className="mt-8">{back}</div>
+        </section>
+      </AuthShell>
+    );
+  }
+
   return (
-    <div className="min-h-screen flex items-center justify-center p-8 bg-gradient-to-br from-slate-50 to-blue-50">
-      <div className="w-full max-w-md space-y-8">
-        {/* Logo */}
-        <div className="flex items-center space-x-2">
-          <BrandLogo className="h-8" backdrop />
-        </div>
-
-        <div className="space-y-2">
-          <h2 className="text-3xl font-bold text-gray-900">Forgot Password?</h2>
-          <p className="text-gray-600">
-            Enter your email and we'll send you a link to reset your password.
-          </p>
-        </div>
-
-        {success ? (
-          <div className="space-y-6">
-            <div className="flex flex-col items-center gap-4 p-6 bg-green-50 border border-green-200 rounded-lg">
-              <CheckCircle className="w-12 h-12 text-green-600" />
-              <div className="text-center space-y-2">
-                <h3 className="font-semibold text-green-900">Check Your Email</h3>
-                <p className="text-sm text-green-700">
-                  If an account exists with {email}, you will receive a password reset link shortly.
-                </p>
-              </div>
-            </div>
-            <Link
-              to="/signin"
-              className="flex items-center justify-center gap-2 text-blue-600 hover:text-blue-700 font-medium"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Back to Sign In
-            </Link>
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Error Message */}
-            {error && (
-              <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
-                <AlertCircle className="w-4 h-4" />
-                <span>{error}</span>
-              </div>
-            )}
-
-            {/* Email Input */}
-            <div className="space-y-2">
-              <label htmlFor="email" className="text-sm font-medium text-gray-700">
-                Email Address
-              </label>
-              <Input
-                id="email"
-                name="email"
-                type="email"
-                placeholder="Enter your email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full"
-                disabled={isLoading}
-                required
-              />
-            </div>
-
-            {/* Submit Button */}
-            <Button
-              type="submit"
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white py-6 text-base font-medium"
-              disabled={isLoading}
-            >
-              {isLoading ? 'Sending...' : 'Send Reset Link'}
-            </Button>
-
-            {/* Back to Sign In */}
-            <Link
-              to="/signin"
-              className="flex items-center justify-center gap-2 text-gray-600 hover:text-gray-900"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Back to Sign In
-            </Link>
-          </form>
-        )}
-      </div>
-    </div>
+    <AuthShell>
+      <AuthHeading eyebrow="Account recovery" title="Forgot" accent="password?" text="Enter your registered Mail ID and we'll send you a reset link." />
+      <form onSubmit={submit} noValidate data-testid="forgot-form" className="oz-reveal mt-8 space-y-5" style={{ animationDelay: '80ms' }}>
+        <AuthError message={error} testId="forgot-error" />
+        <AuthField id="email" testPrefix="forgot" label="Mail ID" icon={Mail} type="email" inputMode="email" placeholder="you@example.com" autoComplete="email"
+          value={email} onChange={(e) => { setEmail(e.target.value); setError(''); }} />
+        <button type="submit" disabled={loading} data-testid="forgot-submit-btn" className="oz-btn oz-btn-primary w-full disabled:opacity-60">
+          {loading ? <><Loader2 className="h-5 w-5 animate-spin" /> Sending…</> : 'Send Reset Link'}
+        </button>
+        {back}
+      </form>
+    </AuthShell>
   );
 };
 

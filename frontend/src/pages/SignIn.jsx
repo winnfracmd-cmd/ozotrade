@@ -1,248 +1,52 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { BrandLogo } from '../components/BrandLogo';
+import { Mail, Lock, Loader2, ArrowRight, UserPlus } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { Button } from '../components/ui/button';
-import { Input } from '../components/ui/input';
-import { Eye, EyeOff, AlertCircle } from 'lucide-react';
-import '../styles/SignIn.css';
+import { AuthShell } from '../components/auth/AuthShell';
+import { AuthField, AuthError, AuthHeading } from '../components/auth/AuthField';
+import { EyeToggle } from '../components/auth/EyeToggle';
 
 const SignIn = () => {
   const navigate = useNavigate();
   const { login, isAuthenticated } = useAuth();
-  const [formData, setFormData] = useState({
-    email: '',
-    password: ''
-  });
-  const [showPassword, setShowPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [f, setF] = useState({ email: '', password: '' });
+  const [show, setShow] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-  const heroRef = useRef(null);
 
-  // Redirect if already authenticated
-  useEffect(() => {
-    if (isAuthenticated) {
-      navigate('/dashboard');
-    }
-  }, [isAuthenticated, navigate]);
+  useEffect(() => { if (isAuthenticated) navigate('/dashboard'); }, [isAuthenticated, navigate]);
 
-  // Parallax mouse movement effect
-  useEffect(() => {
-    const handleMouseMove = (e) => {
-      const { clientX, clientY } = e;
-      const { innerWidth, innerHeight } = window;
-      const x = (clientX / innerWidth - 0.5) * 20;
-      const y = (clientY / innerHeight - 0.5) * 20;
-      setMousePosition({ x, y });
-    };
+  const set = (k) => (e) => { setF((p) => ({ ...p, [k]: e.target.value })); if (error) setError(''); };
 
-    window.addEventListener('mousemove', handleMouseMove);
-    return () => window.removeEventListener('mousemove', handleMouseMove);
-  }, []);
-
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-    if (error) setError('');
-  };
-
-  const handleSignIn = async (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-    setError('');
-
-    if (!formData.email || !formData.password) {
-      setError('Please fill in all fields');
-      return;
-    }
-
-    setIsLoading(true);
-    const result = await login(formData.email, formData.password);
-    setIsLoading(false);
-
-    if (result.success) {
-      navigate('/dashboard');
-    } else {
-      setError(result.error || 'Login failed. Please try again.');
-    }
+    if (!f.email.trim() || !f.password) { setError('Please enter your email and password'); return; }
+    setLoading(true);
+    const res = await login(f.email.trim().toLowerCase(), f.password);
+    setLoading(false);
+    if (res.success) navigate('/dashboard'); else setError(res.error || 'Login failed. Please try again.');
   };
 
   return (
-    <div className="min-h-screen flex signin-container">
-      {/* Left Side - Advanced Hero Section */}
-      <div 
-        ref={heroRef}
-        className="hidden lg:flex lg:w-[60%] hero-section relative overflow-hidden"
-      >
-        {/* Animated gradient background */}
-        <div className="animated-gradient"></div>
-        
-        {/* Floating elements with parallax */}
-        <div className="absolute inset-0 overflow-hidden">
-          <div 
-            className="floating-shape shape-1"
-            style={{
-              transform: `translate(${mousePosition.x * 0.5}px, ${mousePosition.y * 0.5}px)`
-            }}
-          />
-          <div 
-            className="floating-shape shape-2"
-            style={{
-              transform: `translate(${mousePosition.x * -0.3}px, ${mousePosition.y * 0.7}px)`
-            }}
-          />
-          <div 
-            className="floating-shape shape-3"
-            style={{
-              transform: `translate(${mousePosition.x * 0.8}px, ${mousePosition.y * -0.4}px)`
-            }}
-          />
+    <AuthShell>
+      <AuthHeading eyebrow="Welcome back" title="Login to" accent="OZO" text="Sign in to manage your strategies and team." />
+      <form onSubmit={submit} noValidate data-testid="login-form" className="oz-reveal mt-8 space-y-5" style={{ animationDelay: '80ms' }}>
+        <AuthError message={error} testId="login-error" />
+        <AuthField id="email" testPrefix="login" label="Mail ID" icon={Mail} type="email" inputMode="email" placeholder="you@example.com" autoComplete="email" value={f.email} onChange={set('email')} />
+        <AuthField id="password" testPrefix="login" label="Password" icon={Lock} type={show ? 'text' : 'password'} placeholder="Enter your password" autoComplete="current-password" value={f.password} onChange={set('password')}
+          labelRight={<Link to="/forgot-password" data-testid="login-forgot-link" className="text-sm font-semibold text-[#00D68F] hover:underline">Forgot password?</Link>}
+          right={<EyeToggle shown={show} onClick={() => setShow(!show)} testId="login-password-toggle" />} />
+        <button type="submit" disabled={loading} data-testid="login-submit-btn" className="oz-btn oz-btn-primary w-full disabled:opacity-60">
+          {loading ? <><Loader2 className="h-5 w-5 animate-spin" /> Logging in…</> : <>Login <ArrowRight className="h-4 w-4" /></>}
+        </button>
+        <div className="flex items-center gap-3 py-1 text-[13px] font-semibold uppercase tracking-wider text-[#9AA7B7]" aria-hidden="true">
+          <span className="h-px flex-1 bg-[#243244]" /> New to OZO? <span className="h-px flex-1 bg-[#243244]" />
         </div>
-
-        {/* Content */}
-        <div className="relative z-10 flex flex-col justify-center items-center text-white px-16 w-full">
-          {/* Logo */}
-          <div className="absolute top-8 left-8 flex items-center space-x-2">
-            <BrandLogo className="h-8" backdrop={false} />
-          </div>
-
-          {/* Main content */}
-          <div className="max-w-xl space-y-6">
-            <div className="space-y-4">
-              <h1 className="text-5xl font-bold leading-tight">
-                Turn ideas into
-                <br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-200 to-purple-200">
-                  winning trades
-                </span>
-                .
-              </h1>
-              <p className="text-xl text-blue-100">
-                Test. Optimize. Execute.
-                <br />
-                All in one place.
-              </p>
-            </div>
-
-            {/* Feature tags */}
-            <div className="flex flex-wrap gap-3 pt-4">
-              {['#Trading', '#Stockmarket', '#Strategy'].map((tag) => (
-                <span 
-                  key={tag}
-                  className="px-4 py-2 bg-white/10 backdrop-blur-sm rounded-full text-sm border border-white/20"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Right Side - Sign In Form */}
-      <div className="flex-1 flex items-center justify-center p-8 bg-gradient-to-br from-slate-50 to-blue-50">
-        <div className="w-full max-w-md space-y-8">
-          {/* Mobile Logo */}
-          <div className="lg:hidden flex items-center space-x-2 mb-8">
-            <BrandLogo className="h-8" backdrop />
-          </div>
-
-          <div className="space-y-2">
-            <h2 className="text-3xl font-bold text-gray-900">Sign In</h2>
-            <p className="text-gray-600">
-              Login into your account to start adding strategies to your trades!
-            </p>
-          </div>
-
-          <form onSubmit={handleSignIn} className="space-y-6">
-            {/* Error Message */}
-            {error && (
-              <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
-                <AlertCircle className="w-4 h-4" />
-                <span>{error}</span>
-              </div>
-            )}
-
-            {/* Email Input */}
-            <div className="space-y-2">
-              <label htmlFor="email" className="text-sm font-medium text-gray-700">
-                Email Id / Client Id
-              </label>
-              <Input
-                id="email"
-                name="email"
-                type="email"
-                placeholder="Enter your email"
-                value={formData.email}
-                onChange={handleInputChange}
-                className="w-full"
-                disabled={isLoading}
-                required
-              />
-            </div>
-
-            {/* Password Input */}
-            <div className="space-y-2">
-              <label htmlFor="password" className="text-sm font-medium text-gray-700">
-                Password
-              </label>
-              <div className="relative">
-                <Input
-                  id="password"
-                  name="password"
-                  type={showPassword ? 'text' : 'password'}
-                  placeholder="Enter your password"
-                  value={formData.password}
-                  onChange={handleInputChange}
-                  className="w-full pr-10"
-                  disabled={isLoading}
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
-                  disabled={isLoading}
-                >
-                  {showPassword ? (
-                    <EyeOff className="w-5 h-5" />
-                  ) : (
-                    <Eye className="w-5 h-5" />
-                  )}
-                </button>
-              </div>
-            </div>
-
-            {/* Forgot Password */}
-            <div className="flex justify-end">
-              <Link
-                to="/forgot-password"
-                className="text-sm text-blue-600 hover:text-blue-700 font-medium"
-              >
-                Forget Password?
-              </Link>
-            </div>
-
-            {/* Submit Button */}
-            <Button
-              type="submit"
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white py-6 text-base font-medium"
-              disabled={isLoading}
-            >
-              {isLoading ? 'Signing In...' : 'Log In'}
-            </Button>
-
-            {/* Sign Up Link */}
-            <p className="text-center text-sm text-gray-600">
-              Don't have account?{' '}
-              <Link to="/signup" className="text-blue-600 hover:text-blue-700 font-medium">
-                Sign Up
-              </Link>
-            </p>
-          </form>
-        </div>
-      </div>
-    </div>
+        <Link to="/signup" data-testid="login-register-btn" className="oz-btn oz-btn-ghost w-full">
+          <UserPlus className="h-4 w-4" /> Register
+        </Link>
+      </form>
+    </AuthShell>
   );
 };
 

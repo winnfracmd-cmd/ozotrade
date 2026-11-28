@@ -118,6 +118,13 @@ class ResetPassword(BaseModel):
     token: str
     new_password: str
 
+    @field_validator("new_password")
+    @classmethod
+    def _pw(cls, v):
+        if len(v) < 8:
+            raise ValueError("Password must be at least 8 characters")
+        return v
+
 class StatusCheck(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
@@ -358,6 +365,23 @@ async def check_sponsor(sponsor_id: str) -> Dict[str, Any]:
     if not sponsor:
         raise HTTPException(status_code=404, detail="Sponsor ID not found")
     return {"valid": True, "name": sponsor.get("name", "").split(" ")[0]}
+
+
+@api_router.get("/team")
+async def my_team(request: Request) -> Dict[str, Any]:
+    me = await get_current_user(request, db)
+    if not me.get("member_id"):
+        return {"count": 0, "members": []}
+    cursor = db.users.find(
+        {"sponsor_id": me["member_id"]},
+        {"_id": 0, "name": 1, "member_id": 1, "created_at": 1}
+    ).sort("created_at", -1)
+    members = [
+        {"name": m.get("name", ""), "member_id": m.get("member_id"),
+         "joined_at": m["created_at"].isoformat() if m.get("created_at") else None}
+        async for m in cursor
+    ]
+    return {"count": len(members), "members": members}
 
 
 @api_router.get("/auth/me")

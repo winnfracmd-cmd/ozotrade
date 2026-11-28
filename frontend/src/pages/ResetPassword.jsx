@@ -1,166 +1,65 @@
 import React, { useState } from 'react';
-import { useNavigate, useSearchParams, Link } from 'react-router-dom';
-import { BrandLogo } from '../components/BrandLogo';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Lock, Loader2, CheckCircle2, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { Button } from '../components/ui/button';
-import { Input } from '../components/ui/input';
-import { AlertCircle, Eye, EyeOff } from 'lucide-react';
+import { AuthShell } from '../components/auth/AuthShell';
+import { AuthField, AuthError, AuthHeading } from '../components/auth/AuthField';
+import { EyeToggle } from '../components/auth/EyeToggle';
 
 const ResetPassword = () => {
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [params] = useSearchParams();
+  const token = params.get('token');
   const { resetPassword } = useAuth();
-  const token = searchParams.get('token');
+  const [f, setF] = useState({ password: '', confirm: '' });
+  const [show, setShow] = useState({ p: false, c: false });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(token ? '' : 'This reset link is invalid or incomplete. Please request a new one.');
+  const [done, setDone] = useState(false);
 
-  const [formData, setFormData] = useState({
-    newPassword: '',
-    confirmPassword: ''
-  });
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState('');
+  const set = (k) => (e) => { setF((p) => ({ ...p, [k]: e.target.value })); setError(''); };
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-    if (error) setError('');
-  };
-
-  const handleSubmit = async (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-    setError('');
-
-    if (!token) {
-      setError('Invalid or missing reset token');
-      return;
-    }
-
-    if (!formData.newPassword || !formData.confirmPassword) {
-      setError('Please fill in all fields');
-      return;
-    }
-
-    if (formData.newPassword !== formData.confirmPassword) {
-      setError('Passwords do not match');
-      return;
-    }
-
-    if (formData.newPassword.length < 6) {
-      setError('Password must be at least 6 characters');
-      return;
-    }
-
-    setIsLoading(true);
-    const result = await resetPassword(token, formData.newPassword);
-    setIsLoading(false);
-
-    if (result.success) {
-      alert('Password reset successful! Please sign in with your new password.');
-      navigate('/signin');
-    } else {
-      setError(result.error || 'Failed to reset password');
-    }
+    if (!token) { setError('This reset link is invalid or incomplete. Please request a new one.'); return; }
+    if (f.password.length < 8) { setError('Password must be at least 8 characters'); return; }
+    if (f.password !== f.confirm) { setError('Passwords do not match'); return; }
+    setLoading(true);
+    const res = await resetPassword(token, f.password);
+    setLoading(false);
+    if (res.success) setDone(true); else setError(res.error || 'Failed to reset password');
   };
+
+  if (done) {
+    return (
+      <AuthShell>
+        <section data-testid="reset-success" className="oz-reveal">
+          <CheckCircle2 className="h-14 w-14 text-[#00D68F]" aria-hidden="true" />
+          <h1 className="mt-5 text-[clamp(1.75rem,7vw,2.25rem)] font-extrabold leading-tight tracking-tight">Password updated</h1>
+          <p className="oz-muted mt-2 text-base">You can now log in with your new password.</p>
+          <Link to="/signin" data-testid="reset-go-login-btn" className="oz-btn oz-btn-primary mt-8 w-full">Go to Login <ArrowRight className="h-4 w-4" /></Link>
+        </section>
+      </AuthShell>
+    );
+  }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-8 bg-gradient-to-br from-slate-50 to-blue-50">
-      <div className="w-full max-w-md space-y-8">
-        {/* Logo */}
-        <div className="flex items-center space-x-2">
-          <BrandLogo className="h-8" backdrop />
-        </div>
-
-        <div className="space-y-2">
-          <h2 className="text-3xl font-bold text-gray-900">Reset Password</h2>
-          <p className="text-gray-600">
-            Enter your new password below.
-          </p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Error Message */}
-          {error && (
-            <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
-              <AlertCircle className="w-4 h-4" />
-              <span>{error}</span>
-            </div>
-          )}
-
-          {/* New Password Input */}
-          <div className="space-y-2">
-            <label htmlFor="newPassword" className="text-sm font-medium text-gray-700">
-              New Password
-            </label>
-            <div className="relative">
-              <Input
-                id="newPassword"
-                name="newPassword"
-                type={showPassword ? 'text' : 'password'}
-                placeholder="Enter new password"
-                value={formData.newPassword}
-                onChange={handleInputChange}
-                className="w-full pr-10"
-                disabled={isLoading}
-                required
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
-                disabled={isLoading}
-              >
-                {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-              </button>
-            </div>
-          </div>
-
-          {/* Confirm Password Input */}
-          <div className="space-y-2">
-            <label htmlFor="confirmPassword" className="text-sm font-medium text-gray-700">
-              Confirm Password
-            </label>
-            <div className="relative">
-              <Input
-                id="confirmPassword"
-                name="confirmPassword"
-                type={showConfirmPassword ? 'text' : 'password'}
-                placeholder="Confirm new password"
-                value={formData.confirmPassword}
-                onChange={handleInputChange}
-                className="w-full pr-10"
-                disabled={isLoading}
-                required
-              />
-              <button
-                type="button"
-                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
-                disabled={isLoading}
-              >
-                {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-              </button>
-            </div>
-          </div>
-
-          {/* Submit Button */}
-          <Button
-            type="submit"
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white py-6 text-base font-medium"
-            disabled={isLoading}
-          >
-            {isLoading ? 'Resetting...' : 'Reset Password'}
-          </Button>
-
-          {/* Back to Sign In */}
-          <p className="text-center text-sm text-gray-600">
-            <Link to="/signin" className="text-blue-600 hover:text-blue-700 font-medium">
-              Back to Sign In
-            </Link>
-          </p>
-        </form>
-      </div>
-    </div>
+    <AuthShell>
+      <AuthHeading eyebrow="Account recovery" title="Set a new" accent="password" text="Choose a strong password with at least 8 characters." />
+      <form onSubmit={submit} noValidate data-testid="reset-form" className="oz-reveal mt-8 space-y-5" style={{ animationDelay: '80ms' }}>
+        <AuthError message={error} testId="reset-error" />
+        <AuthField id="password" testPrefix="reset" label="New Password" icon={Lock} type={show.p ? 'text' : 'password'} placeholder="Minimum 8 characters" autoComplete="new-password" value={f.password} onChange={set('password')}
+          right={<EyeToggle shown={show.p} onClick={() => setShow((s) => ({ ...s, p: !s.p }))} testId="reset-password-toggle" />} />
+        <AuthField id="confirm" testPrefix="reset" label="Confirm Password" icon={Lock} type={show.c ? 'text' : 'password'} placeholder="Re-enter password" autoComplete="new-password" value={f.confirm} onChange={set('confirm')}
+          hint={f.confirm && f.password !== f.confirm ? 'Passwords do not match' : ''} hintTone="error"
+          right={<EyeToggle shown={show.c} onClick={() => setShow((s) => ({ ...s, c: !s.c }))} testId="reset-confirm-toggle" />} />
+        <button type="submit" disabled={loading} data-testid="reset-submit-btn" className="oz-btn oz-btn-primary w-full disabled:opacity-60">
+          {loading ? <><Loader2 className="h-5 w-5 animate-spin" /> Updating…</> : 'Reset Password'}
+        </button>
+        <p className="pb-6 text-center text-[15px] text-[#9AA7B7]">
+          Remembered it? <Link to="/signin" data-testid="reset-login-link" className="font-bold text-white hover:text-[#00D68F]">Login</Link>
+        </p>
+      </form>
+    </AuthShell>
   );
 };
 
