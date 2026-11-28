@@ -60,15 +60,15 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const register = async (email, password, name) => {
+  const register = async (payload) => {
     try {
       const { data } = await axios.post(
         `${API}/auth/register`,
-        { email, password, name },
+        payload,
         { withCredentials: true }
       );
       setUser(data);
-      return { success: true };
+      return { success: true, user: data };
     } catch (error) {
       const errorMsg = formatApiErrorDetail(error.response?.data?.detail) || error.message;
       return { success: false, error: errorMsg };

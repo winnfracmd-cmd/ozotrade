@@ -1,1 +1,20 @@
-# Test Credentials for OZO TRADE\n\n## Admin Account\n- **Email**: admin@ozotrade.com\n- **Password**: (Set in backend/.env ADMIN_PASSWORD)\n- **Role**: admin\n\n## Auth Endpoints\n- POST /api/auth/register\n- POST /api/auth/login\n- POST /api/auth/logout\n- GET /api/auth/me\n- POST /api/auth/refresh\n- POST /api/auth/forgot-password\n- POST /api/auth/reset-password\n\n## Security Note\n- Passwords are NEVER written to this file\n- Check backend/.env for actual credentials (keep secure!)\n
+# Test Credentials for OZO TRADE
+
+## Admin Account
+- **Email**: admin@ozotrade.com
+- **Password**: (Set in backend/.env ADMIN_PASSWORD)
+- **Role**: admin
+- **Member ID (root Sponsor ID for registrations)**: OZO10001
+
+## Auth Endpoints
+- POST /api/auth/register
+- POST /api/auth/login
+- POST /api/auth/logout
+- GET /api/auth/me
+- POST /api/auth/refresh
+- POST /api/auth/forgot-password
+- POST /api/auth/reset-password
+
+## Security Note
+- Passwords are NEVER written to this file
+- Check backend/.env for actual credentials (keep secure!)

@@ -11,7 +11,9 @@ from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
-from pydantic import BaseModel, Field, ConfigDict, EmailStr
+from pydantic import BaseModel, Field, ConfigDict, EmailStr, field_validator
+import re
+from pymongo import ReturnDocument
 from typing import List, Dict, Any, Optional
 import uuid
 from datetime import datetime, timezone, timedelta
@@ -50,9 +52,59 @@ logger = logging.getLogger(__name__)
 # ============= Pydantic Models =============
 
 class UserRegister(BaseModel):
-    email: EmailStr
-    password: str
     name: str
+    sponsor_id: str
+    email: EmailStr
+    mobile: str
+    password: str
+    accept_terms: bool
+
+    @field_validator("name")
+    @classmethod
+    def _name(cls, v):
+        v = v.strip()
+        if len(v) < 2:
+            raise ValueError("Please enter your full name")
+        return v
+
+    @field_validator("sponsor_id")
+    @classmethod
+    def _sponsor(cls, v):
+        v = v.strip().upper()
+        if not v:
+            raise ValueError("Sponsor ID is required")
+        return v
+
+    @field_validator("mobile")
+    @classmethod
+    def _mobile(cls, v):
+        v = re.sub(r"\D", "", v)
+        if len(v) == 12 and v.startswith("91"):
+            v = v[2:]
+        if not re.fullmatch(r"[6-9]\d{9}", v):
+            raise ValueError("Enter a valid 10-digit Indian mobile number")
+        return v
+
+    @field_validator("password")
+    @classmethod
+    def _password(cls, v):
+        if len(v) < 8:
+            raise ValueError("Password must be at least 8 characters")
+        return v
+
+    @field_validator("accept_terms")
+    @classmethod
+    def _terms(cls, v):
+        if not v:
+            raise ValueError("You must accept the Terms & Conditions")
+        return v
+
+
+async def generate_member_id() -> str:
+    doc = await db.counters.find_one_and_update(
+        {"_id": "member_id"}, {"$inc": {"seq": 1}}, upsert=True, return_document=ReturnDocument.AFTER
+    )
+    return f"OZO{10000 + doc['seq']}"
 
 class UserLogin(BaseModel):
     email: EmailStr
@@ -85,6 +137,8 @@ async def startup_db():
         await db.users.create_index("email", unique=True)
         await db.password_reset_tokens.create_index("expires_at", expireAfterSeconds=0)
         await db.login_attempts.create_index("identifier")
+        await db.users.create_index("member_id", unique=True, sparse=True)
+        await db.users.create_index("mobile", unique=True, sparse=True)
         logger.info("Database indexes created successfully")
         
         # Seed admin user - REQUIRE strong password from environment
@@ -109,39 +163,37 @@ async def startup_db():
                         "password_hash": hashed,
                         "name": "Admin",
                         "role": "admin",
+                        "member_id": await generate_member_id(),
                         "created_at": datetime.now(timezone.utc)
                     })
                     logger.info(f"Admin user created: {admin_email}")
-                elif not verify_password(admin_password, existing_admin["password_hash"]):
-                    # Update admin password if changed in .env
-                    await db.users.update_one(
-                        {"email": admin_email},
-                        {"$set": {"password_hash": hash_password(admin_password)}}
-                    )
-                    logger.info(f"Admin password updated: {admin_email}")
+
+        async for u in db.users.find({"member_id": {"$exists": False}}, {"_id": 1}).sort("created_at", 1):
+            await db.users.update_one({"_id": u["_id"]}, {"$set": {"member_id": await generate_member_id()}})
         
         # Update test credentials file - DO NOT write passwords to disk
         try:
             with open("/app/memory/test_credentials.md", "w") as f:
-                f.write("# Test Credentials for OZO TRADE\\n\\n")
-                f.write("## Admin Account\\n")
+                f.write("# Test Credentials for OZO TRADE\n\n")
+                f.write("## Admin Account\n")
                 if admin_email:
-                    f.write(f"- **Email**: {admin_email}\\n")
-                    f.write("- **Password**: (Set in backend/.env ADMIN_PASSWORD)\\n")
-                    f.write("- **Role**: admin\\n\\n")
+                    f.write(f"- **Email**: {admin_email}\n")
+                    f.write("- **Password**: (Set in backend/.env ADMIN_PASSWORD)\n")
+                    f.write("- **Role**: admin\n")
+                    f.write("- **Member ID (root Sponsor ID for registrations)**: OZO10001\n\n")
                 else:
-                    f.write("- **Status**: Not configured. Set ADMIN_EMAIL and ADMIN_PASSWORD in backend/.env\\n\\n")
-                f.write("## Auth Endpoints\\n")
-                f.write("- POST /api/auth/register\\n")
-                f.write("- POST /api/auth/login\\n")
-                f.write("- POST /api/auth/logout\\n")
-                f.write("- GET /api/auth/me\\n")
-                f.write("- POST /api/auth/refresh\\n")
-                f.write("- POST /api/auth/forgot-password\\n")
-                f.write("- POST /api/auth/reset-password\\n\\n")
-                f.write("## Security Note\\n")
-                f.write("- Passwords are NEVER written to this file\\n")
-                f.write("- Check backend/.env for actual credentials (keep secure!)\\n")
+                    f.write("- **Status**: Not configured. Set ADMIN_EMAIL and ADMIN_PASSWORD in backend/.env\n\n")
+                f.write("## Auth Endpoints\n")
+                f.write("- POST /api/auth/register\n")
+                f.write("- POST /api/auth/login\n")
+                f.write("- POST /api/auth/logout\n")
+                f.write("- GET /api/auth/me\n")
+                f.write("- POST /api/auth/refresh\n")
+                f.write("- POST /api/auth/forgot-password\n")
+                f.write("- POST /api/auth/reset-password\n\n")
+                f.write("## Security Note\n")
+                f.write("- Passwords are NEVER written to this file\n")
+                f.write("- Check backend/.env for actual credentials (keep secure!)\n")
             
             logger.info("Test credentials file updated")
         except Exception as e:
@@ -160,19 +212,23 @@ async def register(user: UserRegister, request: Request, response: Response) -> 
         # Normalize email
         email = user.email.lower()
         
-        # Check if user already exists
-        existing = await db.users.find_one({"email": email})
-        if existing:
+        if await db.users.find_one({"email": email}, {"_id": 1}):
             raise HTTPException(status_code=400, detail="Email already registered")
-        
-        # Hash password
-        hashed = hash_password(user.password)
-        
-        # Insert user
+        if await db.users.find_one({"mobile": user.mobile}, {"_id": 1}):
+            raise HTTPException(status_code=400, detail="Mobile number already registered")
+        sponsor = await db.users.find_one({"member_id": user.sponsor_id}, {"_id": 1, "member_id": 1})
+        if not sponsor:
+            raise HTTPException(status_code=400, detail="Invalid Sponsor ID")
+
+        member_id = await generate_member_id()
         user_doc = {
             "email": email,
-            "password_hash": hashed,
+            "password_hash": hash_password(user.password),
             "name": user.name,
+            "mobile": user.mobile,
+            "member_id": member_id,
+            "sponsor_id": sponsor["member_id"],
+            "terms_accepted_at": datetime.now(timezone.utc),
             "role": "user",
             "created_at": datetime.now(timezone.utc)
         }
@@ -208,6 +264,9 @@ async def register(user: UserRegister, request: Request, response: Response) -> 
             "_id": user_id,
             "email": email,
             "name": user.name,
+            "mobile": user.mobile,
+            "member_id": member_id,
+            "sponsor_id": sponsor["member_id"],
             "role": "user"
         }
         
@@ -276,6 +335,7 @@ async def login(credentials: UserLogin, request: Request, response: Response) ->
             "_id": user_id,
             "email": user["email"],
             "name": user.get("name", ""),
+            "member_id": user.get("member_id"),
             "role": user.get("role", "user")
         }
         
@@ -284,6 +344,14 @@ async def login(credentials: UserLogin, request: Request, response: Response) ->
     except Exception as e:
         logger.error(f"Login error: {e}")
         raise HTTPException(status_code=500, detail="Login failed")
+
+
+@api_router.get("/auth/sponsor/{sponsor_id}")
+async def check_sponsor(sponsor_id: str) -> Dict[str, Any]:
+    sponsor = await db.users.find_one({"member_id": sponsor_id.strip().upper()}, {"_id": 0, "name": 1})
+    if not sponsor:
+        raise HTTPException(status_code=404, detail="Sponsor ID not found")
+    return {"valid": True, "name": sponsor.get("name", "").split(" ")[0]}
 
 
 @api_router.get("/auth/me")

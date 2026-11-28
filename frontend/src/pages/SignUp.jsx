@@ -1,261 +1,111 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-import { BrandLogo } from '../components/BrandLogo';
+import React, { useEffect, useState } from 'react';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
+import { User, BadgeCheck, Mail, Lock, Eye, EyeOff, AlertCircle, Loader2, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { Button } from '../components/ui/button';
-import { Input } from '../components/ui/input';
-import { Eye, EyeOff, AlertCircle, CheckCircle } from 'lucide-react';
+import { AuthShell } from '../components/auth/AuthShell';
+import { AuthField } from '../components/auth/AuthField';
+import { RegisterSuccess } from '../components/auth/RegisterSuccess';
+import { useSponsorCheck } from '../hooks/useSponsorCheck';
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function validate(f, sponsorStatus) {
+  if (f.name.trim().length < 2) return 'Please enter your full name';
+  if (!f.sponsor_id.trim()) return 'Sponsor ID is required';
+  if (sponsorStatus === 'invalid') return 'Invalid Sponsor ID';
+  if (!EMAIL_RE.test(f.email)) return 'Enter a valid email address';
+  if (!/^[6-9]\d{9}$/.test(f.mobile)) return 'Enter a valid 10-digit Indian mobile number';
+  if (f.password.length < 8) return 'Password must be at least 8 characters';
+  if (f.password !== f.confirm) return 'Passwords do not match';
+  if (!f.accept_terms) return 'Please accept the Terms & Conditions';
+  return '';
+}
+
+const EyeToggle = ({ shown, onClick, testId }) => (
+  <button type="button" onClick={onClick} aria-label={shown ? 'Hide password' : 'Show password'} data-testid={testId}
+    className="-mr-2 flex h-11 w-11 items-center justify-center text-[#9AA7B7] hover:text-white">
+    {shown ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+  </button>
+);
 
 const SignUp = () => {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
   const { register, isAuthenticated } = useAuth();
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    password: '',
-    confirmPassword: ''
-  });
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [f, setF] = useState({ name: '', sponsor_id: (params.get('ref') || '').toUpperCase(), email: '', mobile: '', password: '', confirm: '', accept_terms: false });
+  const [show, setShow] = useState({ p: false, c: false });
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [created, setCreated] = useState(null);
+  const sponsor = useSponsorCheck(f.sponsor_id);
 
-  // Redirect if already authenticated
-  useEffect(() => {
-    if (isAuthenticated) {
-      navigate('/dashboard');
-    }
-  }, [isAuthenticated, navigate]);
+  useEffect(() => { if (isAuthenticated && !created && !loading) navigate('/dashboard'); }, [isAuthenticated, created, loading, navigate]);
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+  const set = (k) => (e) => {
+    let v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+    if (k === 'mobile') v = v.replace(/\D/g, '').slice(0, 10);
+    if (k === 'sponsor_id') v = v.toUpperCase().replace(/\s/g, '');
+    setF((p) => ({ ...p, [k]: v }));
     if (error) setError('');
   };
 
-  const handleSignUp = async (e) => {
+  const submit = async (e) => {
     e.preventDefault();
-    setError('');
-
-    // Validation
-    if (!formData.name || !formData.email || !formData.password || !formData.confirmPassword) {
-      setError('Please fill in all fields');
-      return;
-    }
-
-    if (formData.password !== formData.confirmPassword) {
-      setError('Passwords do not match');
-      return;
-    }
-
-    if (formData.password.length < 6) {
-      setError('Password must be at least 6 characters');
-      return;
-    }
-
-    setIsLoading(true);
-    const result = await register(formData.email, formData.password, formData.name);
-    setIsLoading(false);
-
-    if (result.success) {
-      navigate('/dashboard');
-    } else {
-      setError(result.error || 'Registration failed. Please try again.');
-    }
+    const msg = validate(f, sponsor.status);
+    if (msg) { setError(msg); return; }
+    setLoading(true);
+    const { confirm, ...payload } = f;
+    const res = await register({ ...payload, email: f.email.trim().toLowerCase() });
+    if (res.success) setCreated(res.user); else setError(res.error || 'Registration failed. Please try again.');
+    setLoading(false);
   };
 
+  if (created) return <AuthShell><RegisterSuccess user={created} /></AuthShell>;
+
+  const sponsorHint = { checking: ['Checking sponsor…', 'muted'], valid: [`Sponsor: ${sponsor.name}`, 'ok'], invalid: ['Sponsor ID not found', 'error'] }[sponsor.status] || ['Ask the person who invited you, e.g. OZO10001', 'muted'];
+  const pwMismatch = f.confirm && f.password !== f.confirm;
+
   return (
-    <div className="min-h-screen flex">
-      {/* Left Side - Hero Section */}
-      <div className="hidden lg:flex lg:w-[50%] bg-gradient-to-br from-blue-600 via-blue-700 to-purple-700 relative overflow-hidden">
-        {/* Animated background */}
-        <div className="absolute inset-0 opacity-20">
-          <div className="absolute top-0 left-0 w-96 h-96 bg-white rounded-full mix-blend-overlay filter blur-3xl animate-pulse" />
-          <div className="absolute bottom-0 right-0 w-96 h-96 bg-purple-300 rounded-full mix-blend-overlay filter blur-3xl animate-pulse" style={{ animationDelay: '1s' }} />
-        </div>
-
-        {/* Content */}
-        <div className="relative z-10 flex flex-col justify-center items-center text-white px-16 w-full">
-          {/* Logo */}
-          <div className="absolute top-8 left-8 flex items-center space-x-2">
-            <BrandLogo className="h-8" backdrop={false} />
-          </div>
-
-          {/* Main content */}
-          <div className="max-w-xl space-y-8">
-            <div className="space-y-4">
-              <h1 className="text-5xl font-bold leading-tight">
-                Start Your Trading Journey
-              </h1>
-              <p className="text-xl text-blue-100">
-                Join thousands of traders who trust OZO TRADE for their trading strategies.
-              </p>
-            </div>
-
-            {/* Features */}
-            <div className="space-y-4 pt-4">
-              {[
-                'Advanced trading strategies',
-                'Real-time market analysis',
-                'Multi-broker integration',
-                'Secure & reliable platform'
-              ].map((feature, index) => (
-                <div key={index} className="flex items-center gap-3">
-                  <div className="w-6 h-6 bg-white/20 rounded-full flex items-center justify-center">
-                    <CheckCircle className="w-4 h-4" />
-                  </div>
-                  <span className="text-lg">{feature}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
+    <AuthShell>
+      <div className="oz-reveal">
+        <p className="oz-eyebrow">Create account</p>
+        <h1 className="mt-3 text-[clamp(1.9rem,8vw,2.5rem)] font-extrabold leading-[1.08] tracking-tight">Register with <span className="oz-grad-text">OZO</span></h1>
+        <p className="oz-muted mt-2 text-base">Your User ID is generated automatically after signup.</p>
       </div>
 
-      {/* Right Side - Sign Up Form */}
-      <div className="flex-1 flex items-center justify-center p-8 bg-gradient-to-br from-slate-50 to-blue-50">
-        <div className="w-full max-w-md space-y-8">
-          {/* Mobile Logo */}
-          <div className="lg:hidden flex items-center space-x-2 mb-8">
-            <BrandLogo className="h-8" backdrop />
+      <form onSubmit={submit} noValidate className="oz-reveal mt-8 space-y-5" style={{ animationDelay: '80ms' }} data-testid="register-form">
+        {error && (
+          <div role="alert" data-testid="register-error" className="flex items-start gap-2 rounded-xl border border-[#FF5C7A]/40 bg-[#FF5C7A]/10 p-3 text-sm font-semibold text-[#FF8FA3]">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> <span>{error}</span>
           </div>
+        )}
+        <AuthField id="name" label="Full Name" icon={User} placeholder="Enter your full name" autoComplete="name" value={f.name} onChange={set('name')} />
+        <AuthField id="sponsor_id" label="Sponsor ID" icon={BadgeCheck} placeholder="e.g. OZO10001" autoCapitalize="characters" value={f.sponsor_id} onChange={set('sponsor_id')}
+          hint={sponsorHint[0]} hintTone={sponsorHint[1]} />
+        <AuthField id="email" label="Mail ID" icon={Mail} type="email" inputMode="email" placeholder="you@example.com" autoComplete="email" value={f.email} onChange={set('email')} />
+        <AuthField id="mobile" label="Mobile No." prefix="+91" type="tel" inputMode="numeric" placeholder="10-digit mobile number" autoComplete="tel-national" value={f.mobile} onChange={set('mobile')} />
+        <AuthField id="password" label="Password" icon={Lock} type={show.p ? 'text' : 'password'} placeholder="Minimum 8 characters" autoComplete="new-password" value={f.password} onChange={set('password')}
+          right={<EyeToggle shown={show.p} onClick={() => setShow((s) => ({ ...s, p: !s.p }))} testId="register-password-toggle" />} />
+        <AuthField id="confirm" label="Confirm Password" icon={Lock} type={show.c ? 'text' : 'password'} placeholder="Re-enter password" autoComplete="new-password" value={f.confirm} onChange={set('confirm')}
+          hint={pwMismatch ? 'Passwords do not match' : ''} hintTone="error"
+          right={<EyeToggle shown={show.c} onClick={() => setShow((s) => ({ ...s, c: !s.c }))} testId="register-confirm-toggle" />} />
 
-          <div className="space-y-2">
-            <h2 className="text-3xl font-bold text-gray-900">Create Account</h2>
-            <p className="text-gray-600">
-              Sign up to get started with OZO TRADE
-            </p>
-          </div>
+        <label htmlFor="accept_terms" className="flex min-h-[44px] cursor-pointer items-start gap-3 pt-1">
+          <input id="accept_terms" type="checkbox" checked={f.accept_terms} onChange={set('accept_terms')} data-testid="register-terms-checkbox"
+            className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded accent-[#00D68F]" />
+          <span className="text-sm leading-relaxed text-[#9AA7B7]">
+            I agree to the <a href="/#faq" className="font-semibold text-[#00D68F] underline-offset-2 hover:underline">Terms &amp; Conditions</a> and understand that trading involves market risk and profits are not guaranteed.
+          </span>
+        </label>
 
-          <form onSubmit={handleSignUp} className="space-y-5">
-            {/* Error Message */}
-            {error && (
-              <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
-                <AlertCircle className="w-4 h-4" />
-                <span>{error}</span>
-              </div>
-            )}
-
-            {/* Name Input */}
-            <div className="space-y-2">
-              <label htmlFor="name" className="text-sm font-medium text-gray-700">
-                Full Name
-              </label>
-              <Input
-                id="name"
-                name="name"
-                type="text"
-                placeholder="Enter your full name"
-                value={formData.name}
-                onChange={handleInputChange}
-                className="w-full"
-                disabled={isLoading}
-                required
-              />
-            </div>
-
-            {/* Email Input */}
-            <div className="space-y-2">
-              <label htmlFor="email" className="text-sm font-medium text-gray-700">
-                Email Address
-              </label>
-              <Input
-                id="email"
-                name="email"
-                type="email"
-                placeholder="Enter your email"
-                value={formData.email}
-                onChange={handleInputChange}
-                className="w-full"
-                disabled={isLoading}
-                required
-              />
-            </div>
-
-            {/* Password Input */}
-            <div className="space-y-2">
-              <label htmlFor="password" className="text-sm font-medium text-gray-700">
-                Password
-              </label>
-              <div className="relative">
-                <Input
-                  id="password"
-                  name="password"
-                  type={showPassword ? 'text' : 'password'}
-                  placeholder="Create a password"
-                  value={formData.password}
-                  onChange={handleInputChange}
-                  className="w-full pr-10"
-                  disabled={isLoading}
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
-                  disabled={isLoading}
-                >
-                  {showPassword ? (
-                    <EyeOff className="w-5 h-5" />
-                  ) : (
-                    <Eye className="w-5 h-5" />
-                  )}
-                </button>
-              </div>
-            </div>
-
-            {/* Confirm Password Input */}
-            <div className="space-y-2">
-              <label htmlFor="confirmPassword" className="text-sm font-medium text-gray-700">
-                Confirm Password
-              </label>
-              <div className="relative">
-                <Input
-                  id="confirmPassword"
-                  name="confirmPassword"
-                  type={showConfirmPassword ? 'text' : 'password'}
-                  placeholder="Confirm your password"
-                  value={formData.confirmPassword}
-                  onChange={handleInputChange}
-                  className="w-full pr-10"
-                  disabled={isLoading}
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
-                  disabled={isLoading}
-                >
-                  {showConfirmPassword ? (
-                    <EyeOff className="w-5 h-5" />
-                  ) : (
-                    <Eye className="w-5 h-5" />
-                  )}
-                </button>
-              </div>
-            </div>
-
-            {/* Submit Button */}
-            <Button
-              type="submit"
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white py-6 text-base font-medium"
-              disabled={isLoading}
-            >
-              {isLoading ? 'Creating Account...' : 'Sign Up'}
-            </Button>
-
-            {/* Sign In Link */}
-            <p className="text-center text-sm text-gray-600">
-              Already have an account?{' '}
-              <Link to="/signin" className="text-blue-600 hover:text-blue-700 font-medium">
-                Sign In
-              </Link>
-            </p>
-          </form>
-        </div>
-      </div>
-    </div>
+        <button type="submit" disabled={loading} data-testid="register-submit-btn" className="oz-btn oz-btn-primary w-full disabled:opacity-60">
+          {loading ? <><Loader2 className="h-5 w-5 animate-spin" /> Creating account…</> : <>Register <ArrowRight className="h-4 w-4" /></>}
+        </button>
+        <p className="pb-6 text-center text-[15px] text-[#9AA7B7]">
+          Already have an account? <Link to="/signin" data-testid="register-signin-link" className="font-bold text-white hover:text-[#00D68F]">Login</Link>
+        </p>
+      </form>
+    </AuthShell>
   );
 };
 
