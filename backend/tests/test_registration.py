@@ -24,7 +24,22 @@ def payload(**kw):
         "accept_terms": True,
     }
     p.update(kw)
+    GEN_EMAILS.append(p["email"])
     return p
+
+
+GEN_EMAILS = []
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _cleanup_created():
+    # delete only users whose emails this module generated
+    yield
+    from test_team_and_reset import _db
+    db = _db()
+    for e in GEN_EMAILS:
+        db.users.delete_one({"email": e.lower()})
+        db.password_reset_tokens.delete_many({"email": e.lower()})
 
 
 @pytest.fixture(scope="module")
@@ -75,7 +90,7 @@ class TestRegisterSuccess:
 
     def test_login_new_user(self, registered):
         _, p, d = registered
-        r = requests.post(f"{API}/auth/login", json={"email": p["email"], "password": p["password"]})
+        r = requests.post(f"{API}/auth/login", json={"user_id": d["member_id"], "password": p["password"]})
         assert r.status_code == 200
         assert r.json()["member_id"] == d["member_id"]
 

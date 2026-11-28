@@ -48,32 +48,16 @@ function App() {
             <Route path="/reset-password" element={<ResetPassword />} />
             
             {/* Protected Routes with Layout */}
-            <Route path="/dashboard" element={<ProtectedRoute><Layout /></ProtectedRoute>}>
-              <Route index element={<DashboardHome />} />
-            </Route>
-            <Route path="/team" element={<ProtectedRoute><Layout /></ProtectedRoute>}>
-              <Route index element={<TeamPage />} />
-            </Route>
-            <Route path="/broker" element={<ProtectedRoute><Layout /></ProtectedRoute>}>
-              <Route index element={<BrokerPage />} />
-            </Route>
-            <Route path="/add-broker" element={<ProtectedRoute><Layout /></ProtectedRoute>}>
-              <Route index element={<AddBrokerPage />} />
-            </Route>
-            <Route path="/strategy-builder" element={<ProtectedRoute><Layout /></ProtectedRoute>}>
-              <Route index element={<StrategyBuilder />} />
-            </Route>
-            <Route path="/strategies" element={<ProtectedRoute><Layout /></ProtectedRoute>}>
-              <Route index element={<Strategies />} />
-            </Route>
-            <Route path="/backtesting" element={<ProtectedRoute><Layout /></ProtectedRoute>}>
-              <Route index element={<Backtesting />} />
-            </Route>
-            <Route path="/reports" element={<ProtectedRoute><Layout /></ProtectedRoute>}>
-              <Route index element={<Reports />} />
-            </Route>
-            <Route path="/subscription" element={<ProtectedRoute><Layout /></ProtectedRoute>}>
-              <Route index element={<Subscription />} />
+            <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
+              <Route path="/dashboard" element={<DashboardHome />} />
+              <Route path="/team" element={<TeamPage />} />
+              <Route path="/broker" element={<BrokerPage />} />
+              <Route path="/add-broker" element={<AddBrokerPage />} />
+              <Route path="/strategy-builder" element={<StrategyBuilder />} />
+              <Route path="/strategies" element={<Strategies />} />
+              <Route path="/backtesting" element={<Backtesting />} />
+              <Route path="/reports" element={<Reports />} />
+              <Route path="/subscription" element={<Subscription />} />
             </Route>
             
             {/* Redirect to signin if no match */}

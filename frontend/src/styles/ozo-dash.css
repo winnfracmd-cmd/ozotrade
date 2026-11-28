@@ -54,3 +54,7 @@
   .ozo-dash .page-header { flex-wrap: wrap; gap: 16px; }
   .ozo-dash .brokers-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+@media (min-width: 768px) {
+  .ozo-dash .sidebar { position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+}

@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Search, Copy, ExternalLink } from 'lucide-react';
@@ -7,7 +6,6 @@ import { toast } from '../hooks/use-toast';
 import '../styles/AddBroker.css';
 
 const AddBrokerPage = () => {
-  const navigate = useNavigate();
   const [selectedBroker, setSelectedBroker] = useState('STOXKART');
   const [brokerId, setBrokerId] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
@@ -47,10 +45,9 @@ const AddBrokerPage = () => {
       return;
     }
     toast({
-      title: 'Success',
-      description: `Connected to ${selectedBroker} successfully!`
+      title: 'Coming soon',
+      description: `Broker connection for ${selectedBroker} is not live yet. We'll notify you when it's available.`
     });
-    navigate('/broker');
   };
 
   return (
@@ -162,8 +159,9 @@ const AddBrokerPage = () => {
             <Button 
               onClick={handleSubmit}
               className="submit-btn"
+              data-testid="add-broker-submit-btn"
             >
-              Submit
+              Submit (coming soon)
             </Button>
           </div>
         </div>

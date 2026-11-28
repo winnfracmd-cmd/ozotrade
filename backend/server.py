@@ -5,7 +5,7 @@ from pathlib import Path
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
-from fastapi import FastAPI, APIRouter, HTTPException, Request, Response, Depends
+from fastapi import FastAPI, APIRouter, HTTPException, Request, Response, Depends, BackgroundTasks
 from fastapi.responses import JSONResponse
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -133,6 +133,13 @@ async def email_allowed(kind: str, user_id) -> bool:
         return False
     await db.email_log.insert_one({"kind": kind, "user_id": user_id, "created_at": datetime.now(timezone.utc)})
     return True
+
+
+async def _safe_send(fn, **kwargs):
+    try:
+        await fn(**kwargs)
+    except HTTPException as e:
+        logger.error(f"Email not sent: {e.detail}")
 
 
 class ResetPassword(BaseModel):
@@ -457,7 +464,7 @@ async def refresh_token(request: Request, response: Response) -> Dict[str, str]:
 
 
 @api_router.post("/auth/forgot-password")
-async def forgot_password(data: ForgotPassword) -> Dict[str, str]:
+async def forgot_password(data: ForgotPassword, background_tasks: BackgroundTasks) -> Dict[str, str]:
     """Request password reset token"""
     email = data.email.lower()
     
@@ -482,19 +489,18 @@ async def forgot_password(data: ForgotPassword) -> Dict[str, str]:
     })
     
     if await email_allowed("reset", user["_id"]):
-        try:
-            await send_reset_email(to=email, name=user.get("name", ""), member_id=user.get("member_id"), token=token)
-        except HTTPException as e:
-            logger.error(f"Reset email not sent: {e.detail}")
+        background_tasks.add_task(_safe_send, send_reset_email, to=email, name=user.get("name", ""), member_id=user.get("member_id"), token=token)
     
     return {"message": "If the email exists, a reset link has been sent"}
 
 
 @api_router.post("/auth/forgot-user-id")
-async def forgot_user_id(data: ForgotUserId) -> Dict[str, str]:
+async def forgot_user_id(data: ForgotUserId, background_tasks: BackgroundTasks) -> Dict[str, str]:
     generic = {"message": "If an account matches, your User ID has been sent to the registered email"}
     raw = data.identifier.strip()
     if "@" in raw:
+        if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", raw):
+            raise HTTPException(status_code=400, detail="Enter your registered email or 10-digit mobile number")
         query = {"email": raw.lower()}
     else:
         digits = re.sub(r"\D", "", raw)
@@ -505,10 +511,7 @@ async def forgot_user_id(data: ForgotUserId) -> Dict[str, str]:
         query = {"mobile": digits}
     user = await db.users.find_one(query, {"_id": 1, "email": 1, "name": 1, "member_id": 1})
     if user and user.get("member_id") and await email_allowed("user_id", user["_id"]):
-        try:
-            await send_user_id_email(to=user["email"], name=user.get("name", ""), member_id=user["member_id"])
-        except HTTPException as e:
-            logger.error(f"User ID email not sent: {e.detail}")
+        background_tasks.add_task(_safe_send, send_user_id_email, to=user["email"], name=user.get("name", ""), member_id=user["member_id"])
     return generic
 
 

@@ -8,8 +8,8 @@ const ProtectedRoute = ({ children }) => {
   // Show loading while checking authentication
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      <div className="min-h-screen flex items-center justify-center bg-[#080B12]" data-testid="auth-loading">
+        <div className="animate-spin rounded-full h-12 w-12 border-2 border-[#243244] border-t-[#00D68F]"></div>
       </div>
     );
   }

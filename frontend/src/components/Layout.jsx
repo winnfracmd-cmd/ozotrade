@@ -18,8 +18,8 @@ const Layout = () => {
   useEffect(() => { document.documentElement.classList.remove('dark'); }, []);
 
   const handleLogout = async () => {
+    navigate('/', { replace: true });
     await logout();
-    navigate('/');
   };
 
   const menuItems = [
@@ -64,6 +64,7 @@ const Layout = () => {
               <button
                 key={item.path}
                 onClick={() => navigate(item.path)}
+                data-testid={`nav-${item.path.slice(1)}`}
                 className={`nav-item ${isActive ? 'active' : ''}`}
                 title={collapsed ? item.label : ''}
               >
@@ -86,16 +87,16 @@ const Layout = () => {
               </div>
             )}
           </div>
-          {!collapsed && (
-            <button 
-              onClick={handleLogout}
-              className="logout-btn"
-              title="Logout"
-            >
-              <LogOut size={18} />
-              <span>Logout</span>
-            </button>
-          )}
+          <button
+            onClick={handleLogout}
+            className={`logout-btn ${collapsed ? 'justify-center' : ''}`}
+            data-testid="sidebar-logout-btn"
+            title="Logout"
+            aria-label="Logout"
+          >
+            <LogOut size={18} />
+            {!collapsed && <span>Logout</span>}
+          </button>
         </div>
       </aside>
 

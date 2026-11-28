@@ -86,7 +86,7 @@ class TestTeam:
 
     def test_team_existing_lead(self):
         s = requests.Session()
-        r = s.post(f"{API}/auth/login", json={"email": "lead1795881484@example.com", "password": "Test@1234"})
+        r = s.post(f"{API}/auth/login", json={"user_id": "OZO10009", "password": "Test@1234"})
         assert r.status_code == 200, r.text
         assert r.json()["member_id"] == "OZO10009"
         d = s.get(f"{API}/team").json()
@@ -112,14 +112,14 @@ class TestReset:
         assert r.status_code == 422
 
     def test_full_reset_flow(self):
-        _, email, _ = register("OZO10001", "TEST_ Reset User")
+        _, email, me = register("OZO10001", "TEST_ Reset User")
         r = requests.post(f"{API}/auth/forgot-password", json={"email": email})
         assert r.status_code == 200
         tok = _db().password_reset_tokens.find_one({"email": email}, sort=[("created_at", -1)])["token"]
         r = requests.post(f"{API}/auth/reset-password", json={"token": tok, "new_password": "BrandNew123"})
         assert r.status_code == 200, r.text
-        assert requests.post(f"{API}/auth/login", json={"email": email, "password": "TestPass123"}).status_code == 401
-        r = requests.post(f"{API}/auth/login", json={"email": email, "password": "BrandNew123"})
+        assert requests.post(f"{API}/auth/login", json={"user_id": me["member_id"], "password": "TestPass123"}).status_code == 401
+        r = requests.post(f"{API}/auth/login", json={"user_id": me["member_id"], "password": "BrandNew123"})
         assert r.status_code == 200 and r.json()["email"] == email
         r = requests.post(f"{API}/auth/reset-password", json={"token": tok, "new_password": "Again12345"})
         assert r.status_code == 400 and r.json()["detail"] == "Token already used"
@@ -128,7 +128,7 @@ class TestReset:
 # Login
 class TestLogin:
     def test_wrong_password(self):
-        r = requests.post(f"{API}/auth/login", json={"email": "lead1795881484@example.com", "password": "nope"})
-        assert r.status_code == 401 and r.json()["detail"] == "Invalid email or password"
+        r = requests.post(f"{API}/auth/login", json={"user_id": "OZO10009", "password": "nope"})
+        assert r.status_code == 401 and r.json()["detail"] == "Invalid User ID or password"
         # clear attempt so we don't trend toward lockout
-        _db().login_attempts.delete_many({"identifier": "lead1795881484@example.com"})
+        _db().login_attempts.delete_many({"identifier": "OZO10009"})
