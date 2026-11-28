@@ -5,6 +5,7 @@ import Landing from "./pages/Landing";
 import TeamPage from "./pages/TeamPage";
 import GenealogyPage from "./pages/GenealogyPage";
 import ForgotUserId from "./pages/ForgotUserId";
+import RegistrationSuccess from "./pages/RegistrationSuccess";
 import SignIn from "./pages/SignIn";
 import SignUp from "./pages/SignUp";
 import ForgotPassword from "./pages/ForgotPassword";
@@ -45,6 +46,7 @@ function App() {
             <Route path="/signup" element={<SignUp />} />
             <Route path="/register" element={<SignUp />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/registration-success" element={<RegistrationSuccess />} />
             <Route path="/forgot-user-id" element={<ForgotUserId />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             

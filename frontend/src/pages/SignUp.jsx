@@ -4,7 +4,7 @@ import { User, BadgeCheck, Mail, Lock, Eye, EyeOff, AlertCircle, Loader2, ArrowR
 import { useAuth } from '../context/AuthContext';
 import { AuthShell } from '../components/auth/AuthShell';
 import { AuthField } from '../components/auth/AuthField';
-import { RegisterSuccess } from '../components/auth/RegisterSuccess';
+import { setRegistrationResult } from '../components/auth/registrationStore';
 import { useSponsorCheck } from '../hooks/useSponsorCheck';
 import { PositionPicker } from '../components/auth/PositionPicker';
 
@@ -38,13 +38,12 @@ const SignUp = () => {
   const [show, setShow] = useState({ p: false, c: false });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [created, setCreated] = useState(null);
   const sponsor = useSponsorCheck(f.sponsor_id);
   const errRef = useRef(null);
 
   useEffect(() => { if (error) errRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, [error]);
 
-  useEffect(() => { if (isAuthenticated && !created && !loading) navigate('/dashboard'); }, [isAuthenticated, created, loading, navigate]);
+  useEffect(() => { if (isAuthenticated && !loading) navigate('/dashboard'); }, [isAuthenticated, loading, navigate]);
 
   const set = (k) => (e) => {
     let v = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
@@ -61,11 +60,14 @@ const SignUp = () => {
     setLoading(true);
     const { confirm, ...payload } = f;
     const res = await register({ ...payload, email: f.email.trim().toLowerCase() });
-    if (res.success) setCreated(res.user); else setError(res.error || 'Registration failed. Please try again.');
+    if (res.success) {
+      setRegistrationResult({ user: res.user, password: f.password });
+      navigate('/registration-success', { replace: true });
+      return;
+    }
+    setError(res.error || 'Registration failed. Please try again.');
     setLoading(false);
   };
-
-  if (created) return <AuthShell><RegisterSuccess user={created} /></AuthShell>;
 
   const sponsorHint = { checking: ['Checking sponsor…', 'muted'], valid: [`Sponsor: ${sponsor.name}`, 'ok'], invalid: ['Sponsor ID not found', 'error'] }[sponsor.status] || ['Ask the person who invited you, e.g. OZO10001', 'muted'];
   const pwMismatch = f.confirm && f.password !== f.confirm;
