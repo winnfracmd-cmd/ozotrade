@@ -33,6 +33,7 @@ const SignIn = () => {
       <form onSubmit={submit} noValidate data-testid="login-form" className="oz-reveal mt-8 space-y-5" style={{ animationDelay: '80ms' }}>
         <AuthError message={error} testId="login-error" />
         <AuthField id="user_id" testPrefix="login" label="User ID" icon={BadgeCheck} placeholder="e.g. OZO10001" autoComplete="username" autoCapitalize="characters" spellCheck={false} value={f.user_id} onChange={set('user_id')}
+          labelRight={<Link to="/forgot-user-id" data-testid="login-forgot-id-link" className="text-sm font-semibold text-[#00D68F] hover:underline">Forgot User ID?</Link>}
           hint="Your User ID was shown after registration (starts with OZO)" />
         <AuthField id="password" testPrefix="login" label="Password" icon={Lock} type={show ? 'text' : 'password'} placeholder="Enter your password" autoComplete="current-password" value={f.password} onChange={set('password')}
           labelRight={<Link to="/forgot-password" data-testid="login-forgot-link" className="text-sm font-semibold text-[#00D68F] hover:underline">Forgot password?</Link>}

@@ -1,0 +1,56 @@
+.ozo-dash {
+  --d-bg: #080B12; --d-bg2: #101722; --d-card: #141E2B; --d-green: #00D68F; --d-blue: #00A8FF;
+  --d-muted: #9AA7B7; --d-border: #243244;
+  background: var(--d-bg); color: #fff; font-family: "Manrope", "Inter", system-ui, sans-serif;
+}
+.ozo-dash ::selection { background: rgba(0, 214, 143, 0.35); }
+
+/* Sidebar & header */
+.ozo-dash .sidebar { background: var(--d-bg2); border-right-color: var(--d-border); }
+.ozo-dash .sidebar-header { border-bottom-color: var(--d-border); }
+.ozo-dash .collapse-btn { color: var(--d-muted); }
+.ozo-dash .collapse-btn:hover { background: rgba(255,255,255,0.05); color: var(--d-green); }
+.ozo-dash .nav-item { color: var(--d-muted); font-weight: 600; min-height: 44px; transition: background-color .2s ease, color .2s ease; }
+.ozo-dash .nav-item:hover { background: rgba(0, 214, 143, 0.08); color: #fff; }
+.ozo-dash .nav-item.active { background: rgba(0, 214, 143, 0.14); color: var(--d-green); box-shadow: inset 3px 0 0 var(--d-green); }
+.ozo-dash .sidebar-footer { border-top-color: var(--d-border); }
+.ozo-dash .user-profile:hover { background: rgba(255,255,255,0.04); }
+.ozo-dash .user-avatar { background: linear-gradient(135deg, #00D68F, #00A8FF); color: #04150E; font-weight: 800; }
+.ozo-dash .user-id { color: var(--d-muted); }
+.ozo-dash .user-broker { color: #fff; }
+.ozo-dash .logout-btn { border-color: var(--d-border); color: var(--d-muted); min-height: 44px; }
+.ozo-dash .logout-btn:hover { background: rgba(255, 92, 122, 0.1); border-color: #FF5C7A; color: #FF8FA3; }
+.ozo-dash .top-header { background: rgba(8, 11, 18, 0.85); backdrop-filter: blur(16px); border-bottom-color: var(--d-border); }
+.ozo-dash .icon-btn { background: rgba(255,255,255,0.03); border-color: var(--d-border); color: var(--d-muted); }
+.ozo-dash .icon-btn:hover { background: rgba(255,255,255,0.06); border-color: #3a4f6a; color: var(--d-green); }
+.ozo-dash .page-content { background: var(--d-bg); }
+
+/* Shared page text */
+.ozo-dash .page-title { color: #fff; font-weight: 800; letter-spacing: -0.02em; }
+.ozo-dash .page-subtitle, .ozo-dash .disclaimer-text, .ozo-dash .details-subtitle, .ozo-dash .empty-text { color: var(--d-muted); }
+
+/* Broker page */
+.ozo-dash .broker-content { background: var(--d-card); border-color: var(--d-border); }
+.ozo-dash .add-broker-btn-header, .ozo-dash .submit-btn { background: var(--d-green); color: #04150E; font-weight: 700; border-radius: 12px; }
+.ozo-dash .add-broker-btn-header:hover, .ozo-dash .submit-btn:hover { background: #19E39E; box-shadow: 0 10px 30px -10px rgba(0,214,143,.7); }
+
+/* Add broker page */
+.ozo-dash .broker-selection, .ozo-dash .broker-details { background: var(--d-card); border: 1px solid var(--d-border); }
+.ozo-dash .section-subtitle, .ozo-dash .details-title, .ozo-dash .broker-name, .ozo-dash .selected-broker-name, .ozo-dash .form-label { color: #fff; }
+.ozo-dash .search-input, .ozo-dash .form-input { background: var(--d-bg2); border-color: var(--d-border); color: #fff; }
+.ozo-dash .search-input::placeholder, .ozo-dash .form-input::placeholder { color: #5f6d80; }
+.ozo-dash .search-input:focus, .ozo-dash .form-input:focus { border-color: rgba(0,214,143,.6); box-shadow: 0 0 0 4px rgba(0,214,143,.12); outline: none; }
+.ozo-dash .search-icon, .ozo-dash .info-icon { color: var(--d-muted); }
+.ozo-dash .broker-card { background: var(--d-bg2); border-color: var(--d-border); }
+.ozo-dash .broker-card:hover { background: rgba(0,214,143,0.06); border-color: rgba(0,214,143,0.4); }
+.ozo-dash .broker-card.selected { background: rgba(0,214,143,0.1); border-color: var(--d-green); }
+.ozo-dash .selected-broker-display { background: var(--d-bg2); border-color: var(--d-border); }
+.ozo-dash .url-input { color: var(--d-blue); }
+.ozo-dash .copy-btn { border-color: var(--d-border); color: var(--d-muted); }
+.ozo-dash .copy-btn:hover { background: rgba(255,255,255,0.05); color: var(--d-green); }
+.ozo-dash .help-link:hover { background: rgba(255, 92, 122, 0.1); }
+
+@media (max-width: 767px) {
+  .ozo-dash .page-header { flex-wrap: wrap; gap: 16px; }
+  .ozo-dash .brokers-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

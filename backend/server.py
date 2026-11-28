@@ -19,6 +19,7 @@ from typing import List, Dict, Any, Optional
 import uuid
 from datetime import datetime, timezone, timedelta
 from bson import ObjectId
+from email_service import send_reset_email, send_user_id_email
 from auth_utils import (
     hash_password,
     verify_password,
@@ -122,6 +123,18 @@ class UserLogin(BaseModel):
 class ForgotPassword(BaseModel):
     email: EmailStr
 
+class ForgotUserId(BaseModel):
+    identifier: str
+
+
+async def email_allowed(kind: str, user_id) -> bool:
+    since = datetime.now(timezone.utc) - timedelta(minutes=15)
+    if await db.email_log.count_documents({"kind": kind, "user_id": user_id, "created_at": {"$gte": since}}) >= 3:
+        return False
+    await db.email_log.insert_one({"kind": kind, "user_id": user_id, "created_at": datetime.now(timezone.utc)})
+    return True
+
+
 class ResetPassword(BaseModel):
     token: str
     new_password: str
@@ -155,6 +168,7 @@ async def startup_db():
         await db.login_attempts.create_index("identifier")
         await db.users.create_index("member_id", unique=True, sparse=True)
         await db.users.create_index("mobile", unique=True, sparse=True)
+        await db.email_log.create_index("created_at", expireAfterSeconds=86400)
         logger.info("Database indexes created successfully")
         
         # Seed admin user - REQUIRE strong password from environment
@@ -467,11 +481,35 @@ async def forgot_password(data: ForgotPassword) -> Dict[str, str]:
         "created_at": datetime.now(timezone.utc)
     })
     
-    # Log reset link (in production, send via email)
-    reset_link = f"{os.environ.get('FRONTEND_URL', 'http://localhost:3000')}/reset-password?token={token}"
-    logger.info(f"Password reset link: {reset_link}")
+    if await email_allowed("reset", user["_id"]):
+        try:
+            await send_reset_email(to=email, name=user.get("name", ""), member_id=user.get("member_id"), token=token)
+        except HTTPException as e:
+            logger.error(f"Reset email not sent: {e.detail}")
     
     return {"message": "If the email exists, a reset link has been sent"}
+
+
+@api_router.post("/auth/forgot-user-id")
+async def forgot_user_id(data: ForgotUserId) -> Dict[str, str]:
+    generic = {"message": "If an account matches, your User ID has been sent to the registered email"}
+    raw = data.identifier.strip()
+    if "@" in raw:
+        query = {"email": raw.lower()}
+    else:
+        digits = re.sub(r"\D", "", raw)
+        if len(digits) == 12 and digits.startswith("91"):
+            digits = digits[2:]
+        if not re.fullmatch(r"[6-9]\d{9}", digits):
+            raise HTTPException(status_code=400, detail="Enter your registered email or 10-digit mobile number")
+        query = {"mobile": digits}
+    user = await db.users.find_one(query, {"_id": 1, "email": 1, "name": 1, "member_id": 1})
+    if user and user.get("member_id") and await email_allowed("user_id", user["_id"]):
+        try:
+            await send_user_id_email(to=user["email"], name=user.get("name", ""), member_id=user["member_id"])
+        except HTTPException as e:
+            logger.error(f"User ID email not sent: {e.detail}")
+    return generic
 
 
 @api_router.post("/auth/reset-password")

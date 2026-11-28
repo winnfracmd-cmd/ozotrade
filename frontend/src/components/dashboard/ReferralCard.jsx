@@ -9,7 +9,7 @@ export const ReferralCard = () => {
   if (!user?.member_id) return null;
   const canShare = typeof navigator.share === "function";
   return (
-    <section data-testid="referral-card" className="relative overflow-hidden rounded-[20px] border border-[#243244] bg-[#080B12] p-5 text-white md:p-6" style={{ fontFamily: "Manrope, Inter, sans-serif" }}>
+    <section data-testid="referral-card" className="relative overflow-hidden rounded-[20px] border border-[#243244] bg-[#101722] p-5 text-white md:p-6" style={{ fontFamily: "Manrope, Inter, sans-serif" }}>
       <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#00D68F]/20 blur-3xl" aria-hidden="true" />
       <div className="relative flex items-center gap-3">
         <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#00D68F]/[0.12] ring-1 ring-[#00D68F]/30"><Gift className="h-5 w-5 text-[#00D68F]" /></span>

@@ -1,9 +1,11 @@
 import { BrandLogo } from './BrandLogo';
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
-import { LayoutDashboard, Link2, TrendingUp, Layers, BarChart3, FileText, CreditCard, ChevronLeft, ChevronRight, Bell, Moon, Sun, Copy, LogOut, Users, Menu, X } from 'lucide-react';
+import { LayoutDashboard, Link2, TrendingUp, Layers, BarChart3, FileText, CreditCard, ChevronLeft, ChevronRight, Bell, LogOut, Users, Menu, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import '../styles/Layout.css';
+import '../styles/ozo-dash.css';
+import './landing/landing.css';
 
 const Layout = () => {
   const navigate = useNavigate();
@@ -13,32 +15,7 @@ const Layout = () => {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => { setMobileOpen(false); }, [location.pathname]);
-  const [isDarkMode, setIsDarkMode] = useState(() => {
-    // Check localStorage for saved preference
-    const saved = localStorage.getItem('darkMode');
-    return saved === 'true';
-  });
-
-  // Apply dark mode on mount and when isDarkMode changes
-  useEffect(() => {
-    if (isDarkMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  }, [isDarkMode]);
-
-  // Toggle dark mode and apply to document
-  const toggleDarkMode = () => {
-    const newMode = !isDarkMode;
-    setIsDarkMode(newMode);
-    localStorage.setItem('darkMode', newMode.toString());
-    if (newMode) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  };
+  useEffect(() => { document.documentElement.classList.remove('dark'); }, []);
 
   const handleLogout = async () => {
     await logout();
@@ -59,14 +36,14 @@ const Layout = () => {
   const collapsed = sidebarCollapsed && !mobileOpen;
 
   return (
-    <div className={`layout-container ${isDarkMode ? 'dark-mode' : ''}`}>
+    <div className="layout-container ozo-dash">
       {/* Sidebar */}
       {mobileOpen && <div className="sidebar-backdrop" onClick={() => setMobileOpen(false)} data-testid="sidebar-backdrop" />}
       <aside data-testid="sidebar" className={`sidebar ${collapsed ? 'collapsed' : ''} ${mobileOpen ? 'mobile-open' : ''}`}>
         {/* Logo */}
         <div className="sidebar-header">
           <div className="flex items-center gap-2">
-            <BrandLogo className={collapsed ? "h-5" : "h-7"} backdrop testId="sidebar-logo" />
+            <BrandLogo className={collapsed ? "h-5" : "h-7"} testId="sidebar-logo" />
           </div>
           <button 
             className="collapse-btn"
@@ -104,7 +81,7 @@ const Layout = () => {
             <div className="user-avatar">{user?.name?.charAt(0) || 'U'}</div>
             {!collapsed && (
               <div className="user-info">
-                <div className="user-id">{user?.email || 'User'}</div>
+                <div className="user-id">{user?.member_id || user?.email || 'User'}</div>
                 <div className="user-broker">{user?.name || 'OZO TRADE'}</div>
               </div>
             )}
@@ -130,20 +107,10 @@ const Layout = () => {
             <button className="icon-btn" onClick={() => setMobileOpen(true)} aria-label="Open menu" data-testid="dashboard-menu-btn">
               <Menu size={20} />
             </button>
-            <BrandLogo className="h-6" backdrop testId="mobile-header-logo" />
+            <BrandLogo className="h-6" testId="mobile-header-logo" />
           </div>
           <div className="header-actions">
-            <button className="icon-btn" title="Copy">
-              <Copy size={20} />
-            </button>
-            <button 
-              className="icon-btn" 
-              onClick={toggleDarkMode}
-              title="Toggle Theme"
-            >
-              {isDarkMode ? <Sun size={20} /> : <Moon size={20} />}
-            </button>
-            <button className="icon-btn" title="Notifications">
+            <button className="icon-btn" title="Notifications" aria-label="Notifications" data-testid="header-notifications-btn">
               <Bell size={20} />
             </button>
           </div>
