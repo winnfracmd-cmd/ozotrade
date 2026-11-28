@@ -22,6 +22,7 @@ def payload(**kw):
         "mobile": uniq_mobile(),
         "password": "TestPass123",
         "accept_terms": True,
+        "position": "R",
     }
     p.update(kw)
     GEN_EMAILS.append(p["email"])
@@ -37,7 +38,7 @@ def _cleanup_created():
     yield
     from test_team_and_reset import _db
     db = _db()
-    for e in GEN_EMAILS:
+    for e in reversed(GEN_EMAILS):  # leaves first to avoid orphaning tree nodes
         db.users.delete_one({"email": e.lower()})
         db.password_reset_tokens.delete_many({"email": e.lower()})
 

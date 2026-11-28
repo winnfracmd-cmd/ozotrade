@@ -4,15 +4,15 @@ import { UserPlus } from "lucide-react";
 export const NodeCard = ({ node, isRoot, isSelf, onOpen }) => (
   <button type="button" onClick={() => onOpen(node.member_id)} disabled={isRoot} data-testid={`tree-node-${node.member_id}`}
     title={`${node.name} (${node.member_id})`}
-    className={`group mx-auto flex w-full max-w-[150px] flex-col items-center rounded-2xl border px-1.5 py-2.5 transition-[border-color,background-color,transform] duration-200 ${
+    className={`group mx-auto flex w-full max-w-[150px] flex-col items-center rounded-2xl border px-1 py-2.5 transition-[border-color,background-color,transform] duration-200 ${
       isRoot ? "border-[#00D68F]/60 bg-[#00D68F]/[0.08]" : "border-[#243244] bg-[#141E2B] hover:border-[#00A8FF]/50 active:scale-95"
     }`}>
     <span className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-extrabold md:h-11 md:w-11 ${isSelf ? "bg-gradient-to-br from-[#00D68F] to-[#00A8FF] text-[#04150E]" : "bg-[#00A8FF]/[0.14] text-[#00A8FF]"}`}>
       {node.name.charAt(0).toUpperCase()}
     </span>
     <span className="mt-1.5 w-full truncate text-center text-[13px] font-bold text-white">{node.name.split(" ")[0]}</span>
-    <span className="w-full truncate text-center text-[12px] font-semibold text-[#9AA7B7]">{node.member_id}</span>
-    <span className="mt-1 hidden text-[12px] font-semibold text-[#9AA7B7] sm:block">
+    <span className="w-full truncate text-center text-[12px] font-semibold tracking-tighter text-[#9AA7B7] sm:tracking-normal">{node.member_id}</span>
+    <span className="mt-1 text-[12px] font-semibold tracking-tighter text-[#9AA7B7] sm:tracking-normal">
       <span className="text-[#00D68F]">L {node.left_count}</span> · <span className="text-[#00A8FF]">R {node.right_count}</span>
     </span>
   </button>

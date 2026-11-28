@@ -31,7 +31,7 @@ def register(email=None, name="TEST_ Email User"):
     mobile = uniq_mobile()
     r = requests.post(f"{API}/auth/register", json={
         "name": name, "sponsor_id": "OZO10001", "email": email, "mobile": mobile,
-        "password": "TestPass123", "accept_terms": True})
+        "password": "TestPass123", "accept_terms": True, "position": "R"})
     assert r.status_code == 200, r.text
     d = r.json()
     CREATED.append(email)
@@ -42,7 +42,7 @@ def register(email=None, name="TEST_ Email User"):
 def cleanup():
     yield
     db = _db()
-    for e in CREATED:
+    for e in reversed(CREATED):
         u = db.users.find_one({"email": e})
         if u:
             db.email_log.delete_many({"user_id": u["_id"]})

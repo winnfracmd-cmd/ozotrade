@@ -1,0 +1,44 @@
+{
+  "summary": "Tested genealogy placement (Left/Right on register with outer-leg spillover), GET /api/genealogy, the signup Position picker, the /genealogy tree page (desktop and 375px mobile) and regression. Backend: 69/69 pytest pass. That is 20 new tests in test_genealogy.py plus 49 regression tests, now updated to send position. Verified: the S/A/B/C/D/E spillover chain is exactly as specified; an inner empty slot (sponsor A + R) places directly under A; 6 concurrent registrations under one sponsor all got 200 with 6 distinct slots chained down the outer leg; 'left'/'RIGHT'/'r' are accepted; ''/'X' give 422 with the position message; the response includes parent_id and position. GET /api/genealogy: 401 without auth; depth 3; left/right counts match a recursive DB count; ?root (any case) works inside the downline; upline, sibling, OZO10001 for a non-admin, and unknown IDs return 404; admin sees the full tree; OZO10009 has left OZO10010 and right OZO10070. Frontend: picker radios with aria-checked; submitting without a position shows the exact error, which clears when a side is picked; ?ref=OZO10009&pos=right preselects Right; a real UI registration under OZO10009 Right spilled to 'Placed on the Right of OZO10070 (sponsor OZO10009)'. On /genealogy (via nav) counts L6/R2/T8 are correct, there are 4 levels on desktop, drill-down/Back/My tree/search (lowercase works) work, and OZO10001/OZO99999 show tree-error. At 375px there are 3 levels, scrollWidth is 375 (no overflow), and drill-down works. Login by User ID, dashboard and team page still work.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/auth/register", "issue": "A missing position returns the generic pydantic 'Field required' and null/number returns 'Input should be a valid string', not 'Please select a position (Left or Right)'. The UI blocks this client-side, but the spec asks for the message. Fix: `position: Optional[str] = None` with the validator (mode='before') raising the custom message."},
+      {"endpoint": "POST /api/auth/register", "issue": "The validator takes only the first letter (`v.strip().upper()[:1]`), so any string starting with L/R is accepted ('Lefty' -> L, 'rubbish' -> R). Match exactly L/R/LEFT/RIGHT instead."},
+      {"endpoint": "POST /api/auth/register", "issue": "If insert_placed exhausts its 8 retries, RuntimeError becomes a 500 'Registration failed', and member_id was already consumed from the counter (gaps). This is low risk: it was not triggered with 6 concurrent requests."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "GenealogyPage hint", "issue": "'· tap a member to go deeper' is shown only when the viewed root is NOT your own tree (`t.member_id !== data.self_id`). The logic looks inverted: the hint is most useful on your own tree.", "selector": "[data-testid=tree-root-id]", "priority": "LOW"},
+      {"component": "GenealogyPage up()", "issue": "Back pops history even if load(prev) fails, and concurrent loads (fast clicks) can resolve out of order and show a stale root. Consider ignoring stale responses.", "selector": "[data-testid=tree-up-btn]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/genealogy mobile 375px", "issues": ["The 'RIGHT TEAM' stat label wraps to 2 lines, so the three stat cards have uneven heights and number baselines.", "Level-3 cards are 73px wide, so member IDs are truncated ('OZO100…'), which makes the ID hard to read. Consider a smaller font or tap-to-reveal.", "L/R counts on cards are hidden below sm, so on mobile you can't see sub-leg sizes without drilling down."]},
+      {"screen": "/genealogy desktop", "issues": ["The tree is not width-balanced: empty-slot branches stop, so deep one-sided legs look lopsided. Acceptable, but with Empty Left/Right children."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_genealogy.py", "/app/backend/tests/test_registration.py", "/app/backend/tests/test_team_and_reset.py", "/app/backend/tests/test_email_and_userid.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "Return 'Please select a position (Left or Right)' for a missing or null position too (Optional field with a before-validator).",
+    "Make the position validator strict (L/R/LEFT/RIGHT only).",
+    "Fix the inverted 'tap a member to go deeper' hint condition on GenealogyPage.",
+    "Optional: on mobile, stop the stat label wrapping and the ID truncation."
+  ],
+  "critical_code_review_comments": [
+    "build_tree runs 2 $graphLookup aggregations per node (up to 15 nodes = 30 aggregations, each scanning the full leg), plus extra find_one calls. That is fine now but O(network size) per request. For large networks, cache leg counts on users (increment along the parent chain at insert) or use maxDepth.",
+    "in_downline and extreme_parent walk the tree one find_one per level, so the cost grows with leg depth. The backfill put all ~13 admin-sponsored users into one long left chain under OZO10001, so every new OZO10001-Left registration walks it.",
+    "Deleting a user who has children orphans their subtree (parent_id points to a missing node), and nothing re-parents it. Any admin or user deletion path must handle this. The test cleanups now delete in reverse order (leaves first).",
+    "OZO10002/OZO10003 ('Test User') have no sponsor_id, so they are never placed in the tree. That is legacy data, just noting it.",
+    "The referral link in RegisterSuccess/Team doesn't carry &pos=, even though signup supports it. Consider adding 'Share Left link / Share Right link'."
+  ],
+  "updated_files": ["/app/backend/tests/test_genealogy.py (new, 20 tests)", "/app/backend/tests/test_registration.py, test_team_and_reset.py, test_email_and_userid.py (send position 'R' so test users don't land in OZO10009's left leg; cleanup deletes in reverse/leaf-first order)"],
+  "success_rate": {"backend": "100% (69/69)", "frontend": "100% of the requested flows pass; only minor UX and design notes"},
+  "test_credentials": "OZO10009 / Test@1234 (read-only). Admin OZO10001 used read-only via ADMIN_PASSWORD for GET /api/genealogy.",
+  "seed_data_creation": "Every TEST_ user I created (test_gen_*, test_reg_*, test_team_*, test_em_* from my runs and the UI user OZO10121 test_gen_ui_...) was deleted afterwards by email, leaves first. The pre-existing OZO10005-7 and OZO10020-22 test_reg users from earlier iterations were left alone. About 8 emails were sent by the regression email tests to delivered@resend.dev/example.com.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: cd /app/backend; set -a; . /app/frontend/.env; set +a; pytest tests/test_genealogy.py tests/test_registration.py tests/test_team_and_reset.py tests/test_email_and_userid.py -p no:xdist. test_genealogy builds a fresh sponsor under OZO10001's RIGHT leg (empty before testing). Registering under OZO10001 Left puts users at the bottom of OZO10009's left leg (below OZO10069). The current OZO10009 tree is L6 (10010,10020,10021,10022,10068,10069) and R1 (10070). Editing files in /app/backend/tests triggers a backend hot reload.",
+  "rca of the issue": "Missing position message: pydantic reports a missing required field (type 'missing') before any field_validator runs, so the custom ValueError is never reached."
+}

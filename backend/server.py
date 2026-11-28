@@ -60,14 +60,14 @@ class UserRegister(BaseModel):
     email: EmailStr
     mobile: str
     password: str
-    position: str
+    position: Optional[Any] = Field(default=None, validate_default=True)
     accept_terms: bool
 
-    @field_validator("position")
+    @field_validator("position", mode="before")
     @classmethod
     def _position(cls, v):
-        v = v.strip().upper()[:1]
-        if v not in ("L", "R"):
+        v = {"L": "L", "LEFT": "L", "R": "R", "RIGHT": "R"}.get(v.strip().upper() if isinstance(v, str) else "")
+        if not v:
             raise ValueError("Please select a position (Left or Right)")
         return v
 

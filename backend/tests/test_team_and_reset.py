@@ -32,7 +32,7 @@ def register(sponsor, name):
     email = f"test_team_{uuid.uuid4().hex[:10]}@example.com"
     r = s.post(f"{API}/auth/register", json={
         "name": name, "sponsor_id": sponsor, "email": email, "mobile": uniq_mobile(),
-        "password": "TestPass123", "accept_terms": True})
+        "password": "TestPass123", "accept_terms": True, "position": "R"})
     assert r.status_code == 200, r.text
     CREATED_EMAILS.append(email)
     return s, email, r.json()
@@ -42,7 +42,7 @@ def register(sponsor, name):
 def cleanup():
     yield
     db = _db()
-    for e in CREATED_EMAILS:
+    for e in reversed(CREATED_EMAILS):
         db.users.delete_one({"email": e})
         db.password_reset_tokens.delete_many({"email": e})
         db.login_attempts.delete_many({"identifier": e})

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import { Search, ArrowUp, Home, Loader2, GitBranch } from 'lucide-react';
 import { Subtree } from '../components/dashboard/GenealogyTree';
@@ -31,18 +31,21 @@ export default function GenealogyPage() {
   const [query, setQuery] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  const reqId = useRef(0);
 
   const load = useCallback(async (root) => {
+    const id = ++reqId.current;
     setLoading(true); setError('');
     try {
       const { data: d } = await axios.get(`${API}/genealogy`, { params: root ? { root } : {}, withCredentials: true });
+      if (id !== reqId.current) return false;
       setData(d);
       return true;
     } catch (e) {
-      setError(e.response?.status === 404 ? 'Member not found in your genealogy' : 'Could not load the tree. Please try again.');
+      if (id === reqId.current) setError(e.response?.status === 404 ? 'Member not found in your genealogy' : 'Could not load the tree. Please try again.');
       return false;
     } finally {
-      setLoading(false);
+      if (id === reqId.current) setLoading(false);
     }
   }, []);
 
@@ -52,7 +55,7 @@ export default function GenealogyPage() {
     const prev = data?.tree.member_id;
     if (await load(id)) setHistory((h) => [...h, prev]);
   };
-  const up = () => { const h = [...history]; const prev = h.pop(); setHistory(h); load(prev); };
+  const up = async () => { const prev = history[history.length - 1]; if (await load(prev)) setHistory((h) => h.slice(0, -1)); };
   const home = () => { setHistory([]); load(); };
   const search = (e) => { e.preventDefault(); const id = query.trim().toUpperCase(); if (id) open(id); };
 
@@ -74,8 +77,8 @@ export default function GenealogyPage() {
 
       {t && (
         <div className="grid grid-cols-3 gap-3">
-          <Stat label="Left team" value={t.left_count} tone="#00D68F" testId="tree-left-count" />
-          <Stat label="Right team" value={t.right_count} tone="#00A8FF" testId="tree-right-count" />
+          <Stat label="Left" value={t.left_count} tone="#00D68F" testId="tree-left-count" />
+          <Stat label="Right" value={t.right_count} tone="#00A8FF" testId="tree-right-count" />
           <Stat label="Total" value={t.left_count + t.right_count} tone="#fff" testId="tree-total-count" />
         </div>
       )}
@@ -84,7 +87,7 @@ export default function GenealogyPage() {
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm font-semibold text-[#9AA7B7]">
             Viewing <span data-testid="tree-root-id" className="font-bold text-white">{t?.member_id || '—'}</span>
-            {t && t.member_id !== data.self_id && <> · tap a member to go deeper</>}
+            {t && <span className="hidden sm:inline"> · tap a member to go deeper</span>}
           </p>
           <div className="flex gap-2">
             <button type="button" onClick={up} disabled={!history.length} data-testid="tree-up-btn" className="oz-btn oz-btn-ghost !min-h-[44px] !px-3.5 !text-sm disabled:opacity-40"><ArrowUp className="h-4 w-4" /> Back</button>
