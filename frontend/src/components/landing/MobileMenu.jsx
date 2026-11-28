@@ -27,7 +27,7 @@ export const MobileMenu = ({ open, onClose }) => {
       aria-label="Site navigation"
       aria-hidden={!open}
       data-testid="mobile-menu"
-      className={`lg:hidden fixed inset-0 z-[60] bg-[#080B12]/97 backdrop-blur-2xl transition-[opacity,visibility] duration-300 ${open ? "opacity-100 visible" : "opacity-0 invisible"}`}
+      className={`lg:hidden fixed inset-0 z-[60] bg-[#080B12]/[0.97] backdrop-blur-2xl transition-[opacity,visibility] duration-300 ${open ? "opacity-100 visible" : "opacity-0 invisible"}`}
     >
       <div className="oz-safe-top oz-safe-bottom flex h-full flex-col px-4">
         <div className="flex h-16 items-center justify-between">

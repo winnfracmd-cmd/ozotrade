@@ -17,6 +17,7 @@ export const Navbar = () => {
   }, []);
 
   return (
+    <>
     <header
       data-testid="landing-navbar"
       className={`oz-safe-top fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-300 border-b ${
@@ -54,7 +55,8 @@ export const Navbar = () => {
           </button>
         </div>
       </nav>
-      <MobileMenu open={open} onClose={() => setOpen(false)} />
     </header>
+    <MobileMenu open={open} onClose={() => setOpen(false)} />
+    </>
   );
 };

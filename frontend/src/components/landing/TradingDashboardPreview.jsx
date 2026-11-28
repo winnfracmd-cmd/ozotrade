@@ -80,10 +80,10 @@ export const TradingDashboardPreview = () => (
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#00A8FF]/12"><Bot className="h-4 w-4 text-[#00A8FF]" /></span>
             <div>
               <div className="text-[13px] font-bold">Momentum Algo</div>
-              <div className="text-[12px] text-[#9AA7B7]">Monitoring · 3 signals</div>
+              <div className="text-[13px] text-[#9AA7B7]">Monitoring · 3 signals</div>
             </div>
           </div>
-          <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-[#00D68F]">
+          <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#00D68F]">
             <span className="h-2 w-2 rounded-full bg-[#00D68F] oz-pulse" /> Running
           </span>
         </div>
@@ -92,12 +92,12 @@ export const TradingDashboardPreview = () => (
             <li key={s.sym} className="flex items-center justify-between rounded-xl bg-white/[0.025] px-3 py-2">
               <span className={`rounded-md px-1.5 py-0.5 text-[11px] font-extrabold ${s.up ? "bg-[#00D68F]/15 text-[#00D68F]" : "bg-[#FF5C7A]/15 text-[#FF5C7A]"}`}>{s.side}</span>
               <span className="flex-1 px-3 text-[13px] font-semibold truncate">{s.sym}</span>
-              <span className="text-[12px] tabular-nums text-[#9AA7B7]">{s.t}</span>
+              <span className="text-[13px] tabular-nums text-[#9AA7B7]">{s.t}</span>
             </li>
           ))}
         </ul>
       </div>
     </div>
-    <figcaption className="mt-3 text-center text-[12px] text-[#9AA7B7]">Illustrative demo data — not live market information.</figcaption>
+    <figcaption className="mt-3 text-center text-[13px] text-[#9AA7B7]">Illustrative demo data — not live market information.</figcaption>
   </figure>
 );

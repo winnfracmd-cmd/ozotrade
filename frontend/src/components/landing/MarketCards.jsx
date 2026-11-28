@@ -37,7 +37,7 @@ export const MarketCards = () => (
       </p>
     </div>
     <div className="oz-container">
-      <ul aria-label="Supported Indian indices" data-testid="markets-list" className="oz-scroll -mx-5 mt-8 flex gap-3 overflow-x-auto px-5 pb-2 md:-mx-10 md:px-10 lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-5 lg:overflow-visible lg:px-0">
+      <ul aria-label="Supported Indian indices" data-testid="markets-list" className="oz-scroll scroll-px-5 md:scroll-px-10 -mx-5 mt-8 flex gap-3 overflow-x-auto px-5 pb-2 md:-mx-10 md:px-10 lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-5 lg:overflow-visible lg:px-0">
         {MARKETS.map((m, i) => <MarketCard key={m.name} m={m} i={i} />)}
       </ul>
     </div>
