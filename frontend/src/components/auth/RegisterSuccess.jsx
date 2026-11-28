@@ -5,8 +5,13 @@ import { CheckCircle2, Copy, Check, Share2, ArrowRight } from "lucide-react";
 const CopyRow = ({ label, value, testId }) => {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
-    await navigator.clipboard.writeText(value);
-    setCopied(true);
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+    } catch {
+      window.prompt(`Copy your ${label}`, value);
+      return;
+    }
     setTimeout(() => setCopied(false), 1800);
   };
   return (

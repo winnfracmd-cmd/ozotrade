@@ -14,6 +14,7 @@ import logging
 from pydantic import BaseModel, Field, ConfigDict, EmailStr, field_validator
 import re
 from pymongo import ReturnDocument
+from pymongo.errors import DuplicateKeyError
 from typing import List, Dict, Any, Optional
 import uuid
 from datetime import datetime, timezone, timedelta
@@ -232,7 +233,10 @@ async def register(user: UserRegister, request: Request, response: Response) -> 
             "role": "user",
             "created_at": datetime.now(timezone.utc)
         }
-        result = await db.users.insert_one(user_doc)
+        try:
+            result = await db.users.insert_one(user_doc)
+        except DuplicateKeyError:
+            raise HTTPException(status_code=400, detail="Email or mobile number already registered")
         user_id = str(result.inserted_id)
         
         # Create tokens
@@ -336,6 +340,8 @@ async def login(credentials: UserLogin, request: Request, response: Response) ->
             "email": user["email"],
             "name": user.get("name", ""),
             "member_id": user.get("member_id"),
+            "mobile": user.get("mobile"),
+            "sponsor_id": user.get("sponsor_id"),
             "role": user.get("role", "user")
         }
         

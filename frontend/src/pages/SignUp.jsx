@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { User, BadgeCheck, Mail, Lock, Eye, EyeOff, AlertCircle, Loader2, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -38,6 +38,9 @@ const SignUp = () => {
   const [error, setError] = useState('');
   const [created, setCreated] = useState(null);
   const sponsor = useSponsorCheck(f.sponsor_id);
+  const errRef = useRef(null);
+
+  useEffect(() => { if (error) errRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, [error]);
 
   useEffect(() => { if (isAuthenticated && !created && !loading) navigate('/dashboard'); }, [isAuthenticated, created, loading, navigate]);
 
@@ -75,7 +78,7 @@ const SignUp = () => {
 
       <form onSubmit={submit} noValidate className="oz-reveal mt-8 space-y-5" style={{ animationDelay: '80ms' }} data-testid="register-form">
         {error && (
-          <div role="alert" data-testid="register-error" className="flex items-start gap-2 rounded-xl border border-[#FF5C7A]/40 bg-[#FF5C7A]/10 p-3 text-sm font-semibold text-[#FF8FA3]">
+          <div ref={errRef} role="alert" data-testid="register-error" className="flex items-start gap-2 rounded-xl border border-[#FF5C7A]/40 bg-[#FF5C7A]/10 p-3 text-sm font-semibold text-[#FF8FA3]">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" /> <span>{error}</span>
           </div>
         )}

@@ -1,0 +1,35 @@
+{
+  "summary": "Tested the registration feature end to end. Backend: 21/21 pytest cases pass. They cover sponsor lookup (valid, lowercase, 404), the register success path (OZO#### member_id, sponsor_id, +91 mobile normalization, cookie set, /auth/me returns member_id/mobile/sponsor_id, login works, sequential IDs, chain sponsorship with a new member's ID) and validation (invalid/missing/blank sponsor, 4 bad mobiles, terms false, short password, bad email, short name, duplicate email in any case, duplicate mobile). Frontend: /signup and /register render the dark landing-style page with no horizontal overflow at 360, 390 and 1440 px; the 1440 view shows the left brand panel. The logo and Home link go to '/'. Every client validation message appears in register-error. The sponsor live check shows 'Sponsor: Admin' in green, and an unknown ID shows 'Sponsor ID not found' in red. The mobile field keeps only digits, up to 10. The show/hide toggles work. ?ref=ozo10001 prefills OZO10001. A server error (duplicate email) appears in register-error. A successful registration shows register-success with the member ID and referral link (origin/signup?ref=OZO10008) plus both copy buttons. Go to Dashboard opens /dashboard, and the user stays logged in after a reload, so preview cookies work. All 6 landing Get Started links point to /signup, and /signin loads. No page errors.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/auth/register", "issue": "Duplicate email/mobile checks run before insert, so two simultaneous registrations can both pass them. The unique index then raises DuplicateKeyError, which surfaces as a generic 500 'Registration failed' instead of a 400. Catch pymongo.errors.DuplicateKeyError and map it to a 400."},
+      {"endpoint": "POST /api/auth/login", "issue": "The response omits mobile and sponsor_id, while register and /auth/me include them. The frontend user state differs depending on whether the user just logged in or reloaded."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "SignUp mobile", "issues": ["register-error sits at the top of the form. When Register is pressed at the bottom of a long mobile form, the banner can be off-screen. Consider scrolling it into view or showing the message inline per field.", "Terms & Conditions links to /#faq, which is a placeholder (known)."]},
+      {"screen": "RegisterSuccess", "issues": ["The copy handler calls navigator.clipboard.writeText with no try/catch. On insecure contexts or when permission is denied, this causes an unhandled promise rejection and the user gets no feedback."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_registration.py", "/app/test_reports/pytest/pytest_registration.xml"],
+  "action_items": [
+    "(Minor) Map DuplicateKeyError to a 400 in the register route",
+    "(Minor) Wrap clipboard writeText in try/catch with a fallback",
+    "(Optional) Scroll register-error into view on submit failure",
+    "(Optional) Return mobile/sponsor_id from login for a consistent user shape"
+  ],
+  "critical_code_review_comments": [
+    "AuthField hardcodes the data-testid prefix 'register-'. If SignIn reuses it later, the testids will be misleading; pass a testId prefix prop instead.",
+    "Startup backfill assigns member_id to legacy users in created_at order, and the admin gets OZO10001 only if it was created first. Currently OK (OZO10001 = Admin, verified)."
+  ],
+  "updated_files": ["/app/backend/tests/test_registration.py"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "Created about 8 users (name 'TEST_ ...', emails test_reg_*@example.com / test_ui_*@example.com) in preview. Left in place per E1 instruction.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Root sponsor OZO10001 = Admin. Run: REACT_APP_BACKEND_URL=... pytest /app/backend/tests/test_registration.py. Registration UI testids: register-{name,sponsor_id,email,mobile,password,confirm}-input, register-sponsor_id-hint, register-error, register-terms-checkbox, register-submit-btn, register-success, register-member-id, register-referral-link, register-go-dashboard-btn."
+}
