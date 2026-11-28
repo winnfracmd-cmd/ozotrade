@@ -521,32 +521,6 @@
   background: #eff6ff;
 }
 
-/* Forgot Password */
-.forgot-password {
-  color: #3b82f6;
-  font-size: 0.875rem;
-  background: none;
-  border: none;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  position: relative;
-}
-
-.forgot-password::after {
-  content: '';
-  position: absolute;
-  bottom: -2px;
-  left: 0;
-  width: 0;
-  height: 1px;
-  background: #3b82f6;
-  transition: width 0.3s ease;
-}
-
-.forgot-password:hover::after {
-  width: 100%;
-}
-
 /* Login Button */
 .login-btn {
   width: 100%;

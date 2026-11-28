@@ -36,11 +36,10 @@ GEN_EMAILS = []
 def _cleanup_created():
     # delete only users whose emails this module generated
     yield
-    from test_team_and_reset import _db
+    from test_team import _db
     db = _db()
     for e in reversed(GEN_EMAILS):  # leaves first to avoid orphaning tree nodes
         db.users.delete_one({"email": e.lower()})
-        db.password_reset_tokens.delete_many({"email": e.lower()})
 
 
 @pytest.fixture(scope="module")
