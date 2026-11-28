@@ -112,6 +112,14 @@ class UserRegister(BaseModel):
         return v
 
 
+async def sync_member_counter() -> None:
+    """Keep the counter ahead of every User ID already issued so IDs are never reused."""
+    top = 0
+    async for u in db.users.find({"member_id": {"$regex": "^OZO\\d+$"}}, {"_id": 0, "member_id": 1}):
+        top = max(top, int(u["member_id"][3:]) - 10000)
+    await db.counters.update_one({"_id": "member_id"}, {"$max": {"seq": top}}, upsert=True)
+
+
 async def generate_member_id() -> str:
     doc = await db.counters.find_one_and_update(
         {"_id": "member_id"}, {"$inc": {"seq": 1}}, upsert=True, return_document=ReturnDocument.AFTER
@@ -217,6 +225,7 @@ async def startup_db():
 
         async for u in db.users.find({"member_id": {"$exists": False}}, {"_id": 1}).sort("created_at", 1):
             await db.users.update_one({"_id": u["_id"]}, {"$set": {"member_id": await generate_member_id()}})
+        await sync_member_counter()
         await genealogy.ensure_indexes(db)
         placed = await genealogy.backfill_placements(db)
         if placed:
@@ -283,10 +292,18 @@ async def register(user: UserRegister, request: Request, response: Response) -> 
             "role": "user",
             "created_at": datetime.now(timezone.utc)
         }
-        try:
-            result = await genealogy.insert_placed(db, user_doc, sponsor["member_id"], user.position)
-        except DuplicateKeyError:
-            raise HTTPException(status_code=400, detail="Email or mobile number already registered")
+        for _ in range(5):
+            try:
+                result = await genealogy.insert_placed(db, user_doc, sponsor["member_id"], user.position)
+                break
+            except DuplicateKeyError as e:
+                if "member_id" not in str(e):
+                    raise HTTPException(status_code=400, detail="Email or mobile number already registered")
+                await sync_member_counter()
+                member_id = await generate_member_id()
+                user_doc["member_id"] = member_id
+        else:
+            raise HTTPException(status_code=500, detail="Could not generate a unique User ID. Please try again.")
         placed = await db.users.find_one({"_id": result.inserted_id}, {"_id": 0, "parent_id": 1, "position": 1})
         user_id = str(result.inserted_id)
         
