@@ -11,10 +11,10 @@ from fastapi import HTTPException
 logger = logging.getLogger(__name__)
 
 EMAIL_BASE_URL = "https://integrations.emergentagent.com"
-EMAIL_KEY = os.environ["EMERGENT_EMAIL_KEY"]
-EMAIL_FROM_NAME = os.environ["EMAIL_FROM_NAME"]
+EMAIL_KEY = os.environ.get("EMERGENT_EMAIL_KEY")
+EMAIL_FROM_NAME = os.environ.get("EMAIL_FROM_NAME", "OZO")
 EMAIL_REPLY_TO = os.environ.get("EMAIL_REPLY_TO")
-FRONTEND_URL = os.environ["FRONTEND_URL"].rstrip("/")
+FRONTEND_URL = os.environ.get("FRONTEND_URL", "").rstrip("/")
 
 _SHORTENERS = ("bit.ly", "tinyurl.com", "t.co", "is.gd", "cutt.ly", "goo.gl", "rebrand.ly")
 _CRED_ASK = ("reply with your password", "reply with the code", "send your password", "cvv",
@@ -89,6 +89,10 @@ def _assert_safe_email(subject: str, html: str) -> None:
 
 
 async def send_email(*, to: str, subject: str, html: str) -> str | None:
+    if not EMAIL_KEY or not FRONTEND_URL:
+        logger.warning("Email delivery is disabled: configure EMERGENT_EMAIL_KEY and FRONTEND_URL")
+        raise HTTPException(status_code=503, detail="Email is not configured")
+
     _assert_safe_email(subject, html)
     payload = {"to": [to], "subject": subject, "html": html, "from_name": EMAIL_FROM_NAME}
     if EMAIL_REPLY_TO:
