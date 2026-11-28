@@ -88,14 +88,16 @@ async def get_current_user(request: Request, db) -> Dict[str, Any]:
         raise HTTPException(status_code=401, detail="Token expired")
     except jwt.InvalidTokenError:
         raise HTTPException(status_code=401, detail="Invalid token")
-    except Exception as e:
-        raise HTTPException(status_code=401, detail=f"Authentication failed: {str(e)}")
+    except Exception:
+        # Don't expose internal errors
+        raise HTTPException(status_code=401, detail="Authentication failed")
 
 # Brute Force Protection
 async def check_brute_force(db, identifier: str, max_attempts: int = 5, lockout_minutes: int = 15) -> None:
     """
     Check if account is locked due to too many failed login attempts.
-    identifier should be f"{ip}:{email}"
+    identifier should be email address.
+    Resets counter after lockout period expires.
     """
     attempts_doc = await db.login_attempts.find_one({"identifier": identifier})
     
@@ -110,12 +112,22 @@ async def check_brute_force(db, identifier: str, max_attempts: int = 5, lockout_
                 last_attempt = last_attempt.replace(tzinfo=timezone.utc)
             
             lockout_until = last_attempt + timedelta(minutes=lockout_minutes)
-            if datetime.now(timezone.utc) < lockout_until:
-                minutes_left = int((lockout_until - datetime.now(timezone.utc)).total_seconds() / 60)
-                raise HTTPException(
-                    status_code=429,
-                    detail=f"Too many failed attempts. Try again in {minutes_left} minutes."
+            
+            # Check if lockout period has expired
+            if datetime.now(timezone.utc) >= lockout_until:
+                # Lockout expired - reset counter (soft reset, don't delete)
+                await db.login_attempts.update_one(
+                    {"identifier": identifier},
+                    {"$set": {"attempts": 0, "last_attempt": datetime.now(timezone.utc)}}
                 )
+                return
+            
+            # Still locked out
+            minutes_left = int((lockout_until - datetime.now(timezone.utc)).total_seconds() / 60) + 1
+            raise HTTPException(
+                status_code=429,
+                detail=f"Too many failed attempts. Try again in {minutes_left} minutes."
+            )
 
 async def record_failed_login(db, identifier: str) -> None:
     """Record a failed login attempt"""

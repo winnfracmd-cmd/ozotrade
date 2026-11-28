@@ -87,48 +87,65 @@ async def startup_db():
         await db.login_attempts.create_index("identifier")
         logger.info("Database indexes created successfully")
         
-        # Seed admin user
-        admin_email = os.environ.get("ADMIN_EMAIL", "admin@ozotrade.com").lower()
-        admin_password = os.environ.get("ADMIN_PASSWORD", "Admin@123")
+        # Seed admin user - REQUIRE strong password from environment
+        admin_email = os.environ.get("ADMIN_EMAIL")
+        admin_password = os.environ.get("ADMIN_PASSWORD")
         
-        existing_admin = await db.users.find_one({"email": admin_email})
+        if not admin_email or not admin_password:
+            logger.warning("ADMIN_EMAIL or ADMIN_PASSWORD not set - skipping admin seed")
+        else:
+            # Validate password strength
+            if len(admin_password) < 8:
+                logger.error("ADMIN_PASSWORD must be at least 8 characters - admin not created")
+            else:
+                admin_email = admin_email.lower()
+                existing_admin = await db.users.find_one({"email": admin_email})
+                
+                if existing_admin is None:
+                    # Create new admin
+                    hashed = hash_password(admin_password)
+                    await db.users.insert_one({
+                        "email": admin_email,
+                        "password_hash": hashed,
+                        "name": "Admin",
+                        "role": "admin",
+                        "created_at": datetime.now(timezone.utc)
+                    })
+                    logger.info(f"Admin user created: {admin_email}")
+                elif not verify_password(admin_password, existing_admin["password_hash"]):
+                    # Update admin password if changed in .env
+                    await db.users.update_one(
+                        {"email": admin_email},
+                        {"$set": {"password_hash": hash_password(admin_password)}}
+                    )
+                    logger.info(f"Admin password updated: {admin_email}")
         
-        if existing_admin is None:
-            # Create new admin
-            hashed = hash_password(admin_password)
-            await db.users.insert_one({
-                "email": admin_email,
-                "password_hash": hashed,
-                "name": "Admin",
-                "role": "admin",
-                "created_at": datetime.now(timezone.utc)
-            })
-            logger.info(f"Admin user created: {admin_email}")
-        elif not verify_password(admin_password, existing_admin["password_hash"]):
-            # Update admin password if changed in .env
-            await db.users.update_one(
-                {"email": admin_email},
-                {"$set": {"password_hash": hash_password(admin_password)}}
-            )
-            logger.info(f"Admin password updated: {admin_email}")
-        
-        # Update test credentials file
-        with open("/app/memory/test_credentials.md", "w") as f:
-            f.write("# Test Credentials for OZO TRADE\n\n")
-            f.write("## Admin Account\n")
-            f.write(f"- **Email**: {admin_email}\n")
-            f.write(f"- **Password**: {admin_password}\n")
-            f.write(f"- **Role**: admin\n\n")
-            f.write("## Auth Endpoints\n")
-            f.write("- POST /api/auth/register\n")
-            f.write("- POST /api/auth/login\n")
-            f.write("- POST /api/auth/logout\n")
-            f.write("- GET /api/auth/me\n")
-            f.write("- POST /api/auth/refresh\n")
-            f.write("- POST /api/auth/forgot-password\n")
-            f.write("- POST /api/auth/reset-password\n")
-        
-        logger.info("Test credentials file updated")
+        # Update test credentials file - DO NOT write passwords to disk
+        try:
+            with open("/app/memory/test_credentials.md", "w") as f:
+                f.write("# Test Credentials for OZO TRADE\\n\\n")
+                f.write("## Admin Account\\n")
+                if admin_email:
+                    f.write(f"- **Email**: {admin_email}\\n")
+                    f.write("- **Password**: (Set in backend/.env ADMIN_PASSWORD)\\n")
+                    f.write("- **Role**: admin\\n\\n")
+                else:
+                    f.write("- **Status**: Not configured. Set ADMIN_EMAIL and ADMIN_PASSWORD in backend/.env\\n\\n")
+                f.write("## Auth Endpoints\\n")
+                f.write("- POST /api/auth/register\\n")
+                f.write("- POST /api/auth/login\\n")
+                f.write("- POST /api/auth/logout\\n")
+                f.write("- GET /api/auth/me\\n")
+                f.write("- POST /api/auth/refresh\\n")
+                f.write("- POST /api/auth/forgot-password\\n")
+                f.write("- POST /api/auth/reset-password\\n\\n")
+                f.write("## Security Note\\n")
+                f.write("- Passwords are NEVER written to this file\\n")
+                f.write("- Check backend/.env for actual credentials (keep secure!)\\n")
+            
+            logger.info("Test credentials file updated")
+        except Exception as e:
+            logger.error(f"Failed to write test credentials file: {e}")
         
     except Exception as e:
         logger.error(f"Startup error: {e}")
@@ -208,17 +225,9 @@ async def login(credentials: UserLogin, request: Request, response: Response) ->
         # Normalize email
         email = credentials.email.lower()
         
-        # Get client IP - use X-Forwarded-For for proxied requests, fallback to client.host
-        forwarded_for = request.headers.get("X-Forwarded-For")
-        if forwarded_for:
-            # X-Forwarded-For may contain multiple IPs, use the first (original client)
-            client_ip = forwarded_for.split(",")[0].strip()
-        else:
-            client_ip = request.client.host if request.client else "unknown"
-        
         # For brute force protection, use email only to work behind K8s ingress/proxy
         # (client IP rotates across load balancer pods)
-        identifier = email  # Changed from f"{client_ip}:{email}"
+        identifier = email
         
         # Check brute force protection
         await check_brute_force(db, identifier)
