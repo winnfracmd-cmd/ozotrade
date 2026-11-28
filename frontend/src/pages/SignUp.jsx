@@ -6,6 +6,7 @@ import { AuthShell } from '../components/auth/AuthShell';
 import { AuthField } from '../components/auth/AuthField';
 import { RegisterSuccess } from '../components/auth/RegisterSuccess';
 import { useSponsorCheck } from '../hooks/useSponsorCheck';
+import { PositionPicker } from '../components/auth/PositionPicker';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -13,6 +14,7 @@ function validate(f, sponsorStatus) {
   if (f.name.trim().length < 2) return 'Please enter your full name';
   if (!f.sponsor_id.trim()) return 'Sponsor ID is required';
   if (sponsorStatus === 'invalid') return 'Invalid Sponsor ID';
+  if (!['L', 'R'].includes(f.position)) return 'Please select a position (Left or Right)';
   if (!EMAIL_RE.test(f.email)) return 'Enter a valid email address';
   if (!/^[6-9]\d{9}$/.test(f.mobile)) return 'Enter a valid 10-digit Indian mobile number';
   if (f.password.length < 8) return 'Password must be at least 8 characters';
@@ -32,7 +34,7 @@ const SignUp = () => {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const { register, isAuthenticated } = useAuth();
-  const [f, setF] = useState({ name: '', sponsor_id: (params.get('ref') || '').toUpperCase(), email: '', mobile: '', password: '', confirm: '', accept_terms: false });
+  const [f, setF] = useState({ name: '', sponsor_id: (params.get('ref') || '').toUpperCase(), position: { l: 'L', left: 'L', r: 'R', right: 'R' }[(params.get('pos') || '').toLowerCase()] || '', email: '', mobile: '', password: '', confirm: '', accept_terms: false });
   const [show, setShow] = useState({ p: false, c: false });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -85,6 +87,7 @@ const SignUp = () => {
         <AuthField id="name" label="Full Name" icon={User} placeholder="Enter your full name" autoComplete="name" value={f.name} onChange={set('name')} />
         <AuthField id="sponsor_id" label="Sponsor ID" icon={BadgeCheck} placeholder="e.g. OZO10001" autoCapitalize="characters" value={f.sponsor_id} onChange={set('sponsor_id')}
           hint={sponsorHint[0]} hintTone={sponsorHint[1]} />
+        <PositionPicker value={f.position} onChange={(v) => { setF((p) => ({ ...p, position: v })); if (error) setError(''); }} />
         <AuthField id="email" label="Mail ID" icon={Mail} type="email" inputMode="email" placeholder="you@example.com" autoComplete="email" value={f.email} onChange={set('email')} />
         <AuthField id="mobile" label="Mobile No." prefix="+91" type="tel" inputMode="numeric" placeholder="10-digit mobile number" autoComplete="tel-national" value={f.mobile} onChange={set('mobile')} />
         <AuthField id="password" label="Password" icon={Lock} type={show.p ? 'text' : 'password'} placeholder="Minimum 8 characters" autoComplete="new-password" value={f.password} onChange={set('password')}

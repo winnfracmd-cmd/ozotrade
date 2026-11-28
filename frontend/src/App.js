@@ -3,6 +3,7 @@ import "./App.css";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Landing from "./pages/Landing";
 import TeamPage from "./pages/TeamPage";
+import GenealogyPage from "./pages/GenealogyPage";
 import ForgotUserId from "./pages/ForgotUserId";
 import SignIn from "./pages/SignIn";
 import SignUp from "./pages/SignUp";
@@ -51,6 +52,7 @@ function App() {
             <Route element={<ProtectedRoute><Layout /></ProtectedRoute>}>
               <Route path="/dashboard" element={<DashboardHome />} />
               <Route path="/team" element={<TeamPage />} />
+              <Route path="/genealogy" element={<GenealogyPage />} />
               <Route path="/broker" element={<BrokerPage />} />
               <Route path="/add-broker" element={<AddBrokerPage />} />
               <Route path="/strategy-builder" element={<StrategyBuilder />} />

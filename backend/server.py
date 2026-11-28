@@ -19,6 +19,7 @@ from typing import List, Dict, Any, Optional
 import uuid
 from datetime import datetime, timezone, timedelta
 from bson import ObjectId
+import genealogy
 from email_service import send_reset_email, send_user_id_email
 from auth_utils import (
     hash_password,
@@ -59,7 +60,16 @@ class UserRegister(BaseModel):
     email: EmailStr
     mobile: str
     password: str
+    position: str
     accept_terms: bool
+
+    @field_validator("position")
+    @classmethod
+    def _position(cls, v):
+        v = v.strip().upper()[:1]
+        if v not in ("L", "R"):
+            raise ValueError("Please select a position (Left or Right)")
+        return v
 
     @field_validator("name")
     @classmethod
@@ -207,6 +217,10 @@ async def startup_db():
 
         async for u in db.users.find({"member_id": {"$exists": False}}, {"_id": 1}).sort("created_at", 1):
             await db.users.update_one({"_id": u["_id"]}, {"$set": {"member_id": await generate_member_id()}})
+        await genealogy.ensure_indexes(db)
+        placed = await genealogy.backfill_placements(db)
+        if placed:
+            logger.info(f"Backfilled genealogy placement for {placed} users (left leg)")
         
         # Update test credentials file - DO NOT write passwords to disk
         try:
@@ -270,9 +284,10 @@ async def register(user: UserRegister, request: Request, response: Response) -> 
             "created_at": datetime.now(timezone.utc)
         }
         try:
-            result = await db.users.insert_one(user_doc)
+            result = await genealogy.insert_placed(db, user_doc, sponsor["member_id"], user.position)
         except DuplicateKeyError:
             raise HTTPException(status_code=400, detail="Email or mobile number already registered")
+        placed = await db.users.find_one({"_id": result.inserted_id}, {"_id": 0, "parent_id": 1, "position": 1})
         user_id = str(result.inserted_id)
         
         # Create tokens
@@ -307,6 +322,8 @@ async def register(user: UserRegister, request: Request, response: Response) -> 
             "mobile": user.mobile,
             "member_id": member_id,
             "sponsor_id": sponsor["member_id"],
+            "parent_id": placed["parent_id"],
+            "position": placed["position"],
             "role": "user"
         }
         
@@ -403,6 +420,22 @@ async def my_team(request: Request) -> Dict[str, Any]:
         async for m in cursor
     ]
     return {"count": len(members), "members": members}
+
+
+@api_router.get("/genealogy")
+async def genealogy_tree(request: Request, root: Optional[str] = None, depth: int = 3) -> Dict[str, Any]:
+    me = await get_current_user(request, db)
+    my_id = me.get("member_id")
+    if not my_id:
+        raise HTTPException(status_code=404, detail="No genealogy for this account")
+    root_id = (root or my_id).strip().upper()
+    if root_id != my_id and not await genealogy.in_downline(db, my_id, root_id):
+        raise HTTPException(status_code=404, detail="Member not found in your genealogy")
+    doc = await db.users.find_one({"member_id": root_id}, genealogy.NODE_FIELDS)
+    if not doc:
+        raise HTTPException(status_code=404, detail="Member not found in your genealogy")
+    tree = await genealogy.build_tree(db, doc, max(1, min(depth, 3)))
+    return {"self_id": my_id, "tree": tree}
 
 
 @api_router.get("/auth/me")
