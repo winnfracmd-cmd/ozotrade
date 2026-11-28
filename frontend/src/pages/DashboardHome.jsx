@@ -4,6 +4,10 @@ import { Link2, Plus, Sparkles, LayoutTemplate, MessageCircle, Send, Youtube, In
 import { useAuth } from '../context/AuthContext';
 import { ReferralCard } from '../components/dashboard/ReferralCard';
 import { TeamList } from '../components/dashboard/TeamList';
+import { IncomeStats } from '../components/dashboard/IncomeStats';
+import { RankProgress } from '../components/dashboard/RankProgress';
+import { BotStats } from '../components/dashboard/BotStats';
+import { useDashboardSummary } from '../hooks/useDashboardSummary';
 
 const TEMPLATES = ['1.5 % SL Strangle BNF', 'Nifty ND and Option buying', 'Sniper Nifty Option Buying'];
 const CHANNELS = [
@@ -98,9 +102,13 @@ const Community = () => (
 const DashboardHome = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { data, error } = useDashboardSummary();
   return (
     <div data-testid="dashboard-home" className="mx-auto max-w-[1200px] space-y-5 text-white">
       <Welcome name={(user?.name || 'Trader').split(' ')[0]} />
+      <IncomeStats income={data?.income} error={error} />
+      <RankProgress progress={0} />
+      <BotStats bots={data?.bots} />
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <ReferralCard />
         <TeamList limit={5} />
