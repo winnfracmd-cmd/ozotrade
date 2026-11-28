@@ -3,6 +3,7 @@ import "./App.css";
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import SignIn from "./pages/SignIn";
 import SignUp from "./pages/SignUp";
+import LandingPage from "./pages/LandingPage";
 import Layout from "./components/Layout";
 import DashboardHome from "./pages/DashboardHome";
 import BrokerPage from "./pages/BrokerPage";
@@ -31,7 +32,8 @@ function AppRouter() {
   
   return (
     <Routes>
-      <Route path="/" element={<SignIn />} />
+      <Route path="/" element={<LandingPage />} />
+      <Route path="/login" element={<SignIn />} />
       <Route path="/signup" element={<SignUp />} />
       
       {/* Protected Routes with Layout */}

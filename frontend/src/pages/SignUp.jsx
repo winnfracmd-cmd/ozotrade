@@ -298,7 +298,7 @@ const SignUp = () => {
           <p className="text-center text-gray-600 text-sm mt-6">
             Already have an account?{' '}
             <button
-              onClick={() => navigate('/')}
+              onClick={() => navigate('/login')}
               className="signup-link"
             >
               Sign In
