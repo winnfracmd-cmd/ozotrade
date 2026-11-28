@@ -108,8 +108,16 @@ async def generate_member_id() -> str:
     return f"OZO{10000 + doc['seq']}"
 
 class UserLogin(BaseModel):
-    email: EmailStr
+    user_id: str
     password: str
+
+    @field_validator("user_id")
+    @classmethod
+    def _uid(cls, v):
+        v = v.strip().upper()
+        if not v:
+            raise ValueError("User ID is required")
+        return v
 
 class ForgotPassword(BaseModel):
     email: EmailStr
@@ -188,7 +196,7 @@ async def startup_db():
                     f.write(f"- **Email**: {admin_email}\n")
                     f.write("- **Password**: (Set in backend/.env ADMIN_PASSWORD)\n")
                     f.write("- **Role**: admin\n")
-                    f.write("- **Member ID (root Sponsor ID for registrations)**: OZO10001\n\n")
+                    f.write("- **User ID (login ID + root Sponsor ID)**: OZO10001\n\n")
                 else:
                     f.write("- **Status**: Not configured. Set ADMIN_EMAIL and ADMIN_PASSWORD in backend/.env\n\n")
                 f.write("## Auth Endpoints\n")
@@ -290,28 +298,20 @@ async def register(user: UserRegister, request: Request, response: Response) -> 
 
 @api_router.post("/auth/login")
 async def login(credentials: UserLogin, request: Request, response: Response) -> Dict[str, Any]:
-    """Login with email and password"""
+    """Login with User ID and password"""
     try:
-        # Normalize email
-        email = credentials.email.lower()
-        
-        # For brute force protection, use email only to work behind K8s ingress/proxy
-        # (client IP rotates across load balancer pods)
-        identifier = email
-        
-        # Check brute force protection
+        identifier = credentials.user_id
         await check_brute_force(db, identifier)
-        
-        # Find user
-        user = await db.users.find_one({"email": email})
+        user = await db.users.find_one({"member_id": identifier})
         if not user:
             await record_failed_login(db, identifier)
-            raise HTTPException(status_code=401, detail="Invalid email or password")
+            raise HTTPException(status_code=401, detail="Invalid User ID or password")
+        email = user["email"]
         
         # Verify password
         if not verify_password(credentials.password, user["password_hash"]):
             await record_failed_login(db, identifier)
-            raise HTTPException(status_code=401, detail="Invalid email or password")
+            raise HTTPException(status_code=401, detail="Invalid User ID or password")
         
         # Clear failed attempts
         await clear_failed_attempts(db, identifier)

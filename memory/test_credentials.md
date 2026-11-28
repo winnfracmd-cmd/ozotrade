@@ -4,7 +4,7 @@
 - **Email**: admin@ozotrade.com
 - **Password**: (Set in backend/.env ADMIN_PASSWORD)
 - **Role**: admin
-- **Member ID (root Sponsor ID for registrations)**: OZO10001
+- **User ID (login ID + root Sponsor ID)**: OZO10001
 
 ## Auth Endpoints
 - POST /api/auth/register

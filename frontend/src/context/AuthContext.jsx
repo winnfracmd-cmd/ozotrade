@@ -66,11 +66,11 @@ export const AuthProvider = ({ children }) => {
     checkAuth();
   }, [checkAuth]);
 
-  const login = async (email, password) => {
+  const login = async (userId, password) => {
     try {
       const { data } = await axios.post(
         `${API}/auth/login`,
-        { email, password },
+        { user_id: userId, password },
         { withCredentials: true }
       );
       setUser(data);
