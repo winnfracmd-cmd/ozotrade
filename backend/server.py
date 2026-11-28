@@ -378,7 +378,7 @@ async def my_team(request: Request) -> Dict[str, Any]:
     ).sort("created_at", -1)
     members = [
         {"name": m.get("name", ""), "member_id": m.get("member_id"),
-         "joined_at": m["created_at"].isoformat() if m.get("created_at") else None}
+         "joined_at": m["created_at"].replace(tzinfo=timezone.utc).isoformat() if m.get("created_at") else None}
         async for m in cursor
     ]
     return {"count": len(members), "members": members}
@@ -505,8 +505,8 @@ async def reset_password(data: ResetPassword) -> Dict[str, str]:
     )
     
     # Mark token as used
-    await db.password_reset_tokens.update_one(
-        {"token": data.token},
+    await db.password_reset_tokens.update_many(
+        {"user_id": token_doc["user_id"], "used": False},
         {"$set": {"used": True}}
     )
     

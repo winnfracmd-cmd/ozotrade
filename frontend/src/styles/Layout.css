@@ -315,3 +315,24 @@
 .dark .page-content {
   background: #0f0f10;
 }
+
+.mobile-header-left { display: none; }
+.sidebar-backdrop { display: none; }
+
+@media (max-width: 767px) {
+  .sidebar {
+    position: fixed; top: 0; bottom: 0; left: 0; width: 264px !important;
+    transform: translateX(-100%); transition: transform 0.28s ease; z-index: 60;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+  }
+  .sidebar.mobile-open { transform: translateX(0); }
+  .sidebar-backdrop { display: block; position: fixed; inset: 0; background: rgba(8,11,18,0.6); backdrop-filter: blur(4px); z-index: 55; }
+  .main-content { width: 100%; min-width: 0; }
+  .top-header { height: 64px; padding: 0 16px; justify-content: space-between; position: sticky; top: 0; z-index: 20; }
+  .mobile-header-left { display: flex; align-items: center; gap: 12px; }
+  .icon-btn { width: 44px; height: 44px; }
+  .page-content { padding: 16px; }
+  .dashboard-header { flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+  .dashboard-header .strategy-status { flex-wrap: wrap; width: 100%; }
+  .dashboard-header .broker-select { max-width: 100%; }
+}

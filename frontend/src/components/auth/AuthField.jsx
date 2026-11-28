@@ -22,7 +22,7 @@ export const AuthField = ({ id, label, icon: Icon, prefix, right, hint, hintTone
 export const AuthError = ({ message, testId, innerRef }) =>
   message ? (
     <div ref={innerRef} role="alert" data-testid={testId} className="flex items-start gap-2 rounded-xl border border-[#FF5C7A]/40 bg-[#FF5C7A]/10 p-3 text-sm font-semibold text-[#FF8FA3]">
-      <span aria-hidden="true">!</span><span>{message}</span>
+      <span>{message}</span>
     </div>
   ) : null;
 

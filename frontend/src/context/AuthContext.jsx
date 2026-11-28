@@ -6,6 +6,27 @@ const API = `${BACKEND_URL}/api`;
 
 const AuthContext = createContext();
 
+const NO_RETRY = ['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout'];
+let refreshing = null;
+axios.interceptors.response.use(
+  (res) => res,
+  async (error) => {
+    const cfg = error.config;
+    const url = cfg?.url || '';
+    if (error.response?.status !== 401 || !cfg || cfg._retry || !url.startsWith(API) || NO_RETRY.some((p) => url.includes(p))) {
+      return Promise.reject(error);
+    }
+    cfg._retry = true;
+    try {
+      refreshing = refreshing || axios.post(`${API}/auth/refresh`, {}, { withCredentials: true }).finally(() => { refreshing = null; });
+      await refreshing;
+      return axios({ ...cfg, withCredentials: true });
+    } catch {
+      return Promise.reject(error);
+    }
+  }
+);
+
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {

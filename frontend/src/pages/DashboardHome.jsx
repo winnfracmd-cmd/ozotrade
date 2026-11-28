@@ -34,7 +34,7 @@ const DashboardHome = () => {
         </div>
       </div>
 
-      <div className="mb-6 grid gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="mb-6 grid items-start gap-5 xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
         <ReferralCard />
         <TeamList limit={5} />
       </div>

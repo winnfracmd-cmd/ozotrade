@@ -7,7 +7,7 @@ export const HeroSection = () => (
   <section id="home" data-testid="hero-section" className="oz-noise relative overflow-hidden px-5 pb-20 pt-[104px] md:px-10 lg:pb-28 lg:pt-[150px]">
     <div className="oz-grid-bg absolute inset-0" aria-hidden="true" />
     <div className="oz-glow left-[-30%] top-[-10%] h-[420px] w-[420px] bg-[#00D68F]/15" aria-hidden="true" />
-    <div className="oz-glow right-[-35%] top-[30%] h-[380px] w-[380px] bg-[#00A8FF]/12" aria-hidden="true" />
+    <div className="oz-glow right-[-35%] top-[30%] h-[380px] w-[380px] bg-[#00A8FF]/[0.12]" aria-hidden="true" />
 
     <div className="oz-container relative grid items-center gap-14 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
       <div>

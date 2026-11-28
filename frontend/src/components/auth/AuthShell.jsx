@@ -35,7 +35,7 @@ export const AuthShell = ({ children }) => (
   <div className="oz-root oz-noise relative flex min-h-screen" data-testid="auth-shell">
     <BrandPanel />
     <div className="relative flex flex-1 flex-col">
-      <div className="oz-glow right-[-30%] top-[-10%] h-[360px] w-[360px] bg-[#00D68F]/12 lg:hidden" aria-hidden="true" />
+      <div className="oz-glow right-[-30%] top-[-10%] h-[360px] w-[360px] bg-[#00D68F]/[0.12] lg:hidden" aria-hidden="true" />
       <header className="oz-safe-top relative flex h-16 items-center justify-between px-5 md:px-10">
         <Link to="/" aria-label="OZO home" data-testid="auth-logo-link" className="inline-flex min-h-[44px] items-center">
           <BrandLogo className="h-7 md:h-8" />

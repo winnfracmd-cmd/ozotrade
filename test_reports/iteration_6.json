@@ -1,0 +1,41 @@
+{
+  "summary": "Tested the restyled auth pages (signin/forgot/reset), GET /api/team, the Dashboard Referral Card + Team List, the /team page, the sidebar My Team link and signup regression. Backend: 31/31 pytest pass (10 new + 21 registration regression), including a full real-token reset flow (old password returns 401, new password works, used token returns 'Token already used'). Auth pages: every check passed at 390px with no overflow (errors, eye toggle, Register goes to /signup, Forgot goes to /forgot-password, Back to Login, reset with no token / bad token / short / mismatch, real reset success then login to /dashboard). Dashboard at 1440: member ID, referral link (=origin/signup?ref=ID), both copy buttons (clipboard checked), WhatsApp href, 5-row limit, team-count=6, View all goes to /team with 6 rows, empty state, sidebar goes to /team. Main problem: on mobile the legacy sidebar stays expanded at 240px, so the referral card is only 42px wide at 375px and cannot be used.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/api/auth/reset-password", "issue": "A successful reset does not invalidate other unused reset tokens for the user or existing refresh tokens/sessions."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Layout sidebar (mobile)", "issue": "On 375/390px the sidebar is always expanded (240px, no mobile drawer or auto-collapse). The main content is about 135px wide and referral-card renders 42px wide, with the member ID wrapping one character per line ('OZ O1 00 31'). Even when collapsed manually, the dashboard header 'Strategy Deployed' broker select is clipped. This fails the mobile-first requirement for /dashboard and /team. Overflow check reports 0 only because the content gets squeezed.", "selector": "aside.sidebar, [data-testid=referral-card]", "priority": "HIGH"},
+      {"component": "TeamList / ReferralCard tinted backgrounds", "issue": "Classes like bg-[#00A8FF]/12 and bg-[#00D68F]/12 are not generated (12 is not in Tailwind's default opacity scale). Computed backgroundColor is transparent, so the avatar circles, the team-count pill and the gift icon tile have no fill. Use /[0.12] or /10 or /15.", "selector": "[data-testid=team-count], [data-testid^=team-member-] span", "priority": "LOW"}
+    ],
+    "integration_issues": [
+      {"flow": "Session longevity", "issue": "No axios 401 interceptor calls /api/auth/refresh. The access cookie lasts 15 min, after which TeamList shows 'Could not load your team' and auth calls fail even though the refresh cookie is valid (7d).", "affected_selectors": ["[data-testid=team-error]"]}
+    ],
+    "design_issues": [
+      {"screen": "Dashboard 1440", "issues": ["The referral card stretches to the team-list height (grid stretch), leaving a large empty dark area under the ID/link rows. Consider items-start, or putting the WhatsApp/Share buttons at the bottom. The WhatsApp button is hard to notice because navigator.share is absent on desktop."]},
+      {"screen": "Auth error banner", "issues": ["The error text content includes a leading '!' glyph (textContent '!Invalid email or password'). Mark the icon aria-hidden so screen readers do not announce it."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_team_and_reset.py", "/app/backend/tests/test_registration.py", "/app/backend/tests/ui_seed_helper.py", "/app/test_reports/pytest/pytest_results.xml"],
+  "action_items": [
+    "HIGH: Make Layout responsive on mobile (<768px). Hide the sidebar behind a hamburger/off-canvas drawer or auto-collapse it, so referral-card and team-list get the full width at 375px. Also fix the clipped dashboard header row.",
+    "Replace /12 opacity modifiers with /[0.12] (or /10, /15) in ReferralCard, TeamList and the auth components so the tinted backgrounds render.",
+    "Add an axios response interceptor that calls /api/auth/refresh on 401 and retries.",
+    "Optional: on desktop, align the ReferralCard content to the top or fill the empty space."
+  ],
+  "critical_code_review_comments": [
+    "TeamList fetch has no cancellation on unmount (minor).",
+    "GET /api/team returns all members with no pagination. Fine for now, but a large team will return an unbounded list.",
+    "reset_password does not revoke sessions after a password change."
+  ],
+  "updated_files": ["/app/backend/tests/test_team_and_reset.py", "/app/backend/tests/ui_seed_helper.py"],
+  "success_rate": {"backend": "100%", "frontend": "90% (all functional flows pass; mobile dashboard/team layout fails)"},
+  "test_credentials": "Used lead1795881484@example.com / Test@1234 (OZO10009, team includes Child One OZO10010) read-only. Created TEST_ users via the API and deleted them by email afterwards.",
+  "seed_data_creation": "Temporary TEST_ sponsor OZO10023 with 6 children, plus an empty user, a reset user and a signup user. All were deleted afterwards. The pre-existing test_ui_1795881115@example.com was not created by me and was left alone.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: set -a; . /app/frontend/.env; set +a; pytest tests/test_team_and_reset.py tests/test_registration.py -p no:xdist. Use ui_seed_helper.py create|token|cleanup to seed a sponsor with 6 children for UI tests. Retest mobile 375 /dashboard and /team after the Layout fix."
+}

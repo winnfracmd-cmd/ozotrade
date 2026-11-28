@@ -12,7 +12,7 @@ export const ReferralCard = () => {
     <section data-testid="referral-card" className="relative overflow-hidden rounded-[20px] border border-[#243244] bg-[#080B12] p-5 text-white md:p-6" style={{ fontFamily: "Manrope, Inter, sans-serif" }}>
       <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#00D68F]/20 blur-3xl" aria-hidden="true" />
       <div className="relative flex items-center gap-3">
-        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#00D68F]/12 ring-1 ring-[#00D68F]/30"><Gift className="h-5 w-5 text-[#00D68F]" /></span>
+        <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#00D68F]/[0.12] ring-1 ring-[#00D68F]/30"><Gift className="h-5 w-5 text-[#00D68F]" /></span>
         <div>
           <h2 className="text-lg font-extrabold">Invite & grow your team</h2>
           <p className="text-sm text-[#9AA7B7]">Anyone who registers with your link joins under you.</p>
@@ -29,7 +29,7 @@ export const ReferralCard = () => {
           </button>
         )}
         <a href={whatsappUrl(user.member_id)} target="_blank" rel="noopener noreferrer" data-testid="dashboard-whatsapp-btn"
-          className={`oz-btn oz-btn-ghost !min-h-[48px] w-full md:w-auto ${canShare ? "" : "col-span-2"}`}>
+          className={`oz-btn ${canShare ? "oz-btn-ghost" : "oz-btn-primary col-span-2"} !min-h-[48px] w-full md:w-auto`}>
           WhatsApp
         </a>
       </div>

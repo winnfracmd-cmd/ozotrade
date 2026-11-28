@@ -56,7 +56,7 @@ export const TradingDashboardPreview = () => (
             <div className="text-[13px] font-bold text-[#9AA7B7]">NIFTY 50</div>
             <div className="text-2xl font-extrabold tabular-nums">24,358.20</div>
           </div>
-          <span className="inline-flex items-center gap-1 rounded-lg bg-[#00D68F]/12 px-2 py-1 text-[13px] font-bold text-[#00D68F]">
+          <span className="inline-flex items-center gap-1 rounded-lg bg-[#00D68F]/[0.12] px-2 py-1 text-[13px] font-bold text-[#00D68F]">
             <TrendingUp className="h-3.5 w-3.5" /> +0.84%
           </span>
         </div>
@@ -77,7 +77,7 @@ export const TradingDashboardPreview = () => (
       <div className="mt-3 rounded-2xl border border-[#243244] bg-[#101722] p-3.5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#00A8FF]/12"><Bot className="h-4 w-4 text-[#00A8FF]" /></span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#00A8FF]/[0.12]"><Bot className="h-4 w-4 text-[#00A8FF]" /></span>
             <div>
               <div className="text-[13px] font-bold">Momentum Algo</div>
               <div className="text-[13px] text-[#9AA7B7]">Monitoring · 3 signals</div>

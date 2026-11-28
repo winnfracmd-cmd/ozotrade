@@ -1,7 +1,7 @@
 import { BrandLogo } from './BrandLogo';
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
-import { LayoutDashboard, Link2, TrendingUp, Layers, BarChart3, FileText, CreditCard, ChevronLeft, ChevronRight, Bell, Moon, Sun, Copy, LogOut, Users } from 'lucide-react';
+import { LayoutDashboard, Link2, TrendingUp, Layers, BarChart3, FileText, CreditCard, ChevronLeft, ChevronRight, Bell, Moon, Sun, Copy, LogOut, Users, Menu, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import '../styles/Layout.css';
 
@@ -10,6 +10,9 @@ const Layout = () => {
   const location = useLocation();
   const { user, logout } = useAuth();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => { setMobileOpen(false); }, [location.pathname]);
   const [isDarkMode, setIsDarkMode] = useState(() => {
     // Check localStorage for saved preference
     const saved = localStorage.getItem('darkMode');
@@ -53,20 +56,25 @@ const Layout = () => {
     { icon: CreditCard, label: 'Subscription', path: '/subscription' },
   ];
 
+  const collapsed = sidebarCollapsed && !mobileOpen;
+
   return (
     <div className={`layout-container ${isDarkMode ? 'dark-mode' : ''}`}>
       {/* Sidebar */}
-      <aside className={`sidebar ${sidebarCollapsed ? 'collapsed' : ''}`}>
+      {mobileOpen && <div className="sidebar-backdrop" onClick={() => setMobileOpen(false)} data-testid="sidebar-backdrop" />}
+      <aside data-testid="sidebar" className={`sidebar ${collapsed ? 'collapsed' : ''} ${mobileOpen ? 'mobile-open' : ''}`}>
         {/* Logo */}
         <div className="sidebar-header">
           <div className="flex items-center gap-2">
-            <BrandLogo className={sidebarCollapsed ? "h-5" : "h-7"} backdrop testId="sidebar-logo" />
+            <BrandLogo className={collapsed ? "h-5" : "h-7"} backdrop testId="sidebar-logo" />
           </div>
           <button 
             className="collapse-btn"
-            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+            onClick={() => (mobileOpen ? setMobileOpen(false) : setSidebarCollapsed(!collapsed))}
+            aria-label={mobileOpen ? "Close menu" : "Toggle sidebar"}
+            data-testid="sidebar-toggle-btn"
           >
-            {sidebarCollapsed ? <ChevronRight size={20} /> : <ChevronLeft size={20} />}
+            {mobileOpen ? <X size={20} /> : collapsed ? <ChevronRight size={20} /> : <ChevronLeft size={20} />}
           </button>
         </div>
 
@@ -80,11 +88,11 @@ const Layout = () => {
                 key={item.path}
                 onClick={() => navigate(item.path)}
                 className={`nav-item ${isActive ? 'active' : ''}`}
-                title={sidebarCollapsed ? item.label : ''}
+                title={collapsed ? item.label : ''}
               >
                 <Icon size={20} />
-                {!sidebarCollapsed && <span>{item.label}</span>}
-                {item.hasSubmenu && !sidebarCollapsed && <ChevronRight size={16} className="ml-auto" />}
+                {!collapsed && <span>{item.label}</span>}
+                {item.hasSubmenu && !collapsed && <ChevronRight size={16} className="ml-auto" />}
               </button>
             );
           })}
@@ -94,14 +102,14 @@ const Layout = () => {
         <div className="sidebar-footer">
           <div className="user-profile">
             <div className="user-avatar">{user?.name?.charAt(0) || 'U'}</div>
-            {!sidebarCollapsed && (
+            {!collapsed && (
               <div className="user-info">
                 <div className="user-id">{user?.email || 'User'}</div>
                 <div className="user-broker">{user?.name || 'OZO TRADE'}</div>
               </div>
             )}
           </div>
-          {!sidebarCollapsed && (
+          {!collapsed && (
             <button 
               onClick={handleLogout}
               className="logout-btn"
@@ -118,6 +126,12 @@ const Layout = () => {
       <div className="main-content">
         {/* Top Header */}
         <header className="top-header">
+          <div className="mobile-header-left">
+            <button className="icon-btn" onClick={() => setMobileOpen(true)} aria-label="Open menu" data-testid="dashboard-menu-btn">
+              <Menu size={20} />
+            </button>
+            <BrandLogo className="h-6" backdrop testId="mobile-header-logo" />
+          </div>
           <div className="header-actions">
             <button className="icon-btn" title="Copy">
               <Copy size={20} />
