@@ -1,0 +1,23 @@
+{
+  "summary": "Regression test after 3 security fixes. All 9 features tested passed. Backend brute force protection correctly resets after lockout expiry; admin password not persisted to test_credentials.md; frontend redirects (root, /dashboard, logout) all route to /signin as expected. Login + registration functional.",
+  "tested_scope": ["frontend", "backend", "auth", "integration"],
+  "passed": [
+    "Root path / redirects to /signin (no blank loop)",
+    "Unauthenticated /dashboard redirects to /signin",
+    "Logout button redirects to /signin",
+    "test_credentials.md contains NO plaintext password (only .env pointer)",
+    "Brute force lockout triggers at 6th failed attempt (429)",
+    "Correct password rejected with 429 while lockout active",
+    "Lockout counter resets after expiry (simulated by backdating last_attempt 20 min); correct password succeeds (200)",
+    "Admin login with credentials from .env works (200, returns user)",
+    "GET /api/auth/me works after login (200)",
+    "New user registration works (POST /api/auth/register 200)"
+  ],
+  "failed": [],
+  "action_items": [],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "retest_needed": false,
+  "full_testing_deferred": true,
+  "test_credentials": "Verified: /app/memory/test_credentials.md present, password correctly NOT stored, references .env",
+  "cleanup": "Test user test_brute_1795879083@test.com and its login_attempts record removed"
+}
