@@ -1,3 +1,4 @@
+import { BrandLogo } from './BrandLogo';
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
 import { LayoutDashboard, Link2, TrendingUp, Layers, BarChart3, FileText, CreditCard, ChevronLeft, ChevronRight, Bell, Moon, Sun, Copy, LogOut } from 'lucide-react';
@@ -58,10 +59,7 @@ const Layout = () => {
         {/* Logo */}
         <div className="sidebar-header">
           <div className="flex items-center gap-2">
-            <div className="logo-icon">
-              <div className="logo-inner"></div>
-            </div>
-            {!sidebarCollapsed && <span className="text-xl font-bold text-gray-900">OZO TRADE</span>}
+            <BrandLogo className={sidebarCollapsed ? "h-5" : "h-7"} backdrop testId="sidebar-logo" />
           </div>
           <button 
             className="collapse-btn"

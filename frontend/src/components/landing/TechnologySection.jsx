@@ -1,4 +1,5 @@
 import React from "react";
+import { BrandLogo } from "../BrandLogo";
 import { SectionHeader } from "./SectionHeader";
 import { TECH } from "./data";
 
@@ -13,8 +14,8 @@ const TechCore = () => (
         <circle key={a} cx={100 + 72 * Math.cos((a * Math.PI) / 180)} cy={100 + 72 * Math.sin((a * Math.PI) / 180)} r="3.5" fill="#00A8FF" />
       ))}
     </svg>
-    <span className="relative flex h-24 w-24 items-center justify-center rounded-3xl border border-[#00D68F]/40 bg-[#141E2B] text-2xl font-extrabold tracking-tight lg:h-28 lg:w-28">
-      OZ<span className="oz-grad-text">O</span>
+    <span className="relative flex h-24 w-24 items-center justify-center rounded-3xl border border-[#00D68F]/40 bg-[#141E2B] lg:h-28 lg:w-28">
+      <BrandLogo className="h-7 lg:h-8" testId="tech-core-logo" />
     </span>
   </div>
 );

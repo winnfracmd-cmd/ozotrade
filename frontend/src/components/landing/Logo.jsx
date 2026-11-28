@@ -1,9 +1,8 @@
 import React from "react";
+import { BrandLogo } from "../BrandLogo";
 
 export const Logo = ({ className = "" }) => (
-  <a href="#home" aria-label="OZO home" data-testid="ozo-logo" className={`inline-flex items-center gap-2 min-h-[44px] ${className}`}>
-    <span className="text-[1.55rem] font-extrabold tracking-[-0.04em] leading-none">
-      OZ<span className="oz-grad-text">O</span>
-    </span>
+  <a href="#home" aria-label="OZO home" data-testid="ozo-logo" className={`inline-flex items-center min-h-[44px] ${className}`}>
+    <BrandLogo className="h-7 md:h-8" testId="ozo-logo-img" />
   </a>
 );

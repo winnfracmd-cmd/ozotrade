@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { BrandLogo } from '../components/BrandLogo';
 import { useAuth } from '../context/AuthContext';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
-import { Eye, EyeOff, Sparkles, AlertCircle } from 'lucide-react';
+import { Eye, EyeOff, AlertCircle } from 'lucide-react';
 import '../styles/SignIn.css';
 
 const SignIn = () => {
@@ -102,10 +103,7 @@ const SignIn = () => {
         <div className="relative z-10 flex flex-col justify-center items-center text-white px-16 w-full">
           {/* Logo */}
           <div className="absolute top-8 left-8 flex items-center space-x-2">
-            <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center">
-              <Sparkles className="w-6 h-6 text-blue-600" />
-            </div>
-            <span className="text-xl font-bold">OZO TRADE</span>
+            <BrandLogo className="h-8" backdrop={false} />
           </div>
 
           {/* Main content */}
@@ -146,10 +144,7 @@ const SignIn = () => {
         <div className="w-full max-w-md space-y-8">
           {/* Mobile Logo */}
           <div className="lg:hidden flex items-center space-x-2 mb-8">
-            <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
-              <Sparkles className="w-6 h-6 text-white" />
-            </div>
-            <span className="text-xl font-bold text-gray-900">OZO TRADE</span>
+            <BrandLogo className="h-8" backdrop />
           </div>
 
           <div className="space-y-2">
