@@ -27,10 +27,14 @@ export const CopyRow = ({ label, value, testId }) => {
   );
 };
 
-export const referralLink = (memberId) => `${window.location.origin}/signup?ref=${memberId}`;
+export const referralLink = (memberId, side) =>
+  `${window.location.origin}/signup?ref=${memberId}${side ? `&pos=${side === "L" ? "left" : "right"}` : ""}`;
 
-export const shareReferral = (memberId) =>
-  navigator.share?.({ title: "Join OZO", text: `Join OZO with my Sponsor ID ${memberId}`, url: referralLink(memberId) }).catch(() => {});
+const inviteText = (memberId, side) =>
+  `Join OZO with my Sponsor ID ${memberId}${side ? ` (${side === "L" ? "Left" : "Right"} team)` : ""}`;
 
-export const whatsappUrl = (memberId) =>
-  `https://wa.me/?text=${encodeURIComponent(`Join OZO with my Sponsor ID ${memberId}: ${referralLink(memberId)}`)}`;
+export const shareReferral = (memberId, side) =>
+  navigator.share?.({ title: "Join OZO", text: inviteText(memberId, side), url: referralLink(memberId, side) }).catch(() => {});
+
+export const whatsappUrl = (memberId, side) =>
+  `https://wa.me/?text=${encodeURIComponent(`${inviteText(memberId, side)}: ${referralLink(memberId, side)}`)}`;
