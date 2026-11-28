@@ -9,7 +9,7 @@ const SIDES = [
 const BotCard = ({ label, icon: Icon, tint, value, testId }) => (
   <li data-testid={testId} className="relative overflow-hidden rounded-2xl border border-[#243244] bg-[#141E2B] p-4 md:p-5">
     <div className="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full blur-2xl" style={{ background: `${tint}26` }} aria-hidden="true" />
-    <div className="relative flex items-center gap-2 text-sm font-extrabold" style={{ color: tint }}>
+    <div className="relative flex items-center gap-1.5 text-[13px] font-extrabold leading-tight sm:text-sm" style={{ color: tint }}>
       <Icon className="h-4 w-4" aria-hidden="true" /> {label}
     </div>
     <p data-testid={`${testId}-count`} className="relative mt-3 text-[clamp(1.75rem,8vw,2.5rem)] font-extrabold leading-none tabular-nums">{value ?? "—"}</p>

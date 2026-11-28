@@ -1,0 +1,29 @@
+{
+  "summary": "Dashboard income/rank/bot stats tested end-to-end. Backend GET /api/dashboard/summary: 4/4 pytest pass (401 without auth, response shape, per-type totals, IST-today boundary incl. doc 1 min before IST midnight excluded and 30s after included, unknown type + other member excluded, bot leg counts incl. deep left-leg descendant, expired/self/outside excluded). Frontend: section order correct, en-IN formatting correct (₹2,000.50, ₹12,34,567.89, ₹12,36,568.39), rank 0% / aria-valuenow 0 / 'No rank yet' / placeholder link, bot counts update, 6 cards one row at 1440, 2 cols at 375 with no horizontal overflow, zero state ₹0.00 / 0, referral left/right links + 5 team members still render. All test docs removed (incomes/bots collections back to 0).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "IncomeStats card value", "issue": "Large values are truncated with ellipsis and no way to see full value (no title/tooltip): ₹12,34,567.89 shows as '₹12,34,567....' at desktop 1440 (6-col) and at 375 mobile; at 320px even ₹2,000.50 and Total ₹12,36,568.39 get truncated", "selector": "[data-testid='income-matching-value'], [data-testid='income-total-value']", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Dashboard mobile 375px", "issues": ["'Rank details' placeholder pill wraps onto 2 lines and squeezes 'Rank Progress' heading to 2 lines (add whitespace-nowrap / shrink-0)", "At 320px bot card labels 'Left Team BOT' wrap to 3 lines"]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_dashboard_summary.py", "/app/test_reports/pytest/pytest_dashboard.xml"],
+  "action_items": [
+    "Income values: use responsive font scaling or allow wrap / add title={value} so large amounts are not hidden behind ellipsis (desktop 6-col and mobile)",
+    "RankProgress: make rank-details-link pill whitespace-nowrap shrink-0 so it does not wrap on mobile"
+  ],
+  "critical_code_review_comments": [
+    "bot_summary: graphLookup without restrictSearchWithMatch/maxDepth then count_documents with $in of the whole leg id list — fine now but will hit 100MB graphLookup memory / huge $in for large trees; consider precomputed leg counts later",
+    "useDashboardSummary fetches once on mount with no refresh/poll; rank bar labelled 'live' but income/bots won't update until reload",
+    "income today uses $gte start_today only (no upper bound) — future-dated docs would count as today; acceptable for now"
+  ],
+  "updated_files": ["/app/backend/tests/test_dashboard_summary.py"],
+  "success_rate": {"backend": "100%", "frontend": "95%"},
+  "seed_data_creation": "Temporary docs in incomes/bots tagged _test (pytest: unique tag; UI: 'ui9') — all deleted by tag; both collections verified empty afterwards.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Login by user_id OZO10009/Test@1234 (left OZO10010, right OZO10070). test_dashboard_summary.py inserts/cleans its own tagged docs; run with -p no:xdist since it uses deltas vs baseline."
+}

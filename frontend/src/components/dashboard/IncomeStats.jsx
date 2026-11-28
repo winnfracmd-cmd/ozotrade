@@ -17,7 +17,7 @@ const IncomeCard = ({ label, icon: Icon, tint, value, testId }) => (
       <Icon className="h-5 w-5" style={{ color: tint }} aria-hidden="true" />
     </span>
     <p className="mt-3 text-[13px] font-semibold text-[#9AA7B7]">{label}</p>
-    <p className="mt-0.5 truncate text-lg font-extrabold tabular-nums md:text-xl" data-testid={`${testId}-value`}>{value}</p>
+    <p title={value} className="mt-0.5 break-all text-[clamp(0.95rem,4.2vw,1.15rem)] font-extrabold leading-snug tabular-nums xl:text-[1.05rem]" data-testid={`${testId}-value`}>{value}</p>
   </li>
 );
 
@@ -35,7 +35,7 @@ export const IncomeStats = ({ income, error }) => (
         <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#00D68F] text-[#04150E]"><Wallet className="h-6 w-6" aria-hidden="true" /></span>
         <div className="min-w-0">
           <p className="text-sm font-semibold text-[#9AA7B7]">Total Income</p>
-          <p data-testid="income-total-value" className="truncate text-[clamp(1.6rem,7vw,2.25rem)] font-extrabold leading-tight tabular-nums">{formatINR(income?.total)}</p>
+          <p data-testid="income-total-value" title={formatINR(income?.total)} className="break-all text-[clamp(1.4rem,7vw,2.25rem)] font-extrabold leading-tight tabular-nums">{formatINR(income?.total)}</p>
         </div>
       </div>
     </div>
