@@ -19,6 +19,7 @@ import uuid
 from datetime import datetime, timezone
 from bson import ObjectId
 import genealogy
+import dashboard_stats
 from auth_utils import (
     hash_password,
     verify_password,
@@ -189,6 +190,7 @@ async def startup_db():
             await db.users.update_one({"_id": u["_id"]}, {"$set": {"member_id": await generate_member_id()}})
         await sync_member_counter()
         await genealogy.ensure_indexes(db)
+        await dashboard_stats.ensure_indexes(db)
         placed = await genealogy.backfill_placements(db)
         if placed:
             logger.info(f"Backfilled genealogy placement for {placed} users (left leg)")
@@ -398,6 +400,18 @@ async def my_team(request: Request) -> Dict[str, Any]:
         async for m in cursor
     ]
     return {"count": len(members), "members": members}
+
+
+@api_router.get("/dashboard/summary")
+async def dashboard_summary(request: Request) -> Dict[str, Any]:
+    me = await get_current_user(request, db)
+    mid = me.get("member_id")
+    if not mid:
+        raise HTTPException(status_code=404, detail="No member profile")
+    return {
+        "income": await dashboard_stats.income_summary(db, mid),
+        "bots": await dashboard_stats.bot_summary(db, mid),
+    }
 
 
 @api_router.get("/genealogy")
