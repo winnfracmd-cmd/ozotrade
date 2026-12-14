@@ -1,4 +1,4 @@
-# My Team API (/api/team) + password reset flow + login regression
+# My Team API (/api/team) + login regression
 import os
 import random
 import time
@@ -44,7 +44,6 @@ def cleanup():
     db = _db()
     for e in reversed(CREATED_EMAILS):
         db.users.delete_one({"email": e})
-        db.password_reset_tokens.delete_many({"email": e})
         db.login_attempts.delete_many({"identifier": e})
 
 
@@ -92,37 +91,6 @@ class TestTeam:
         d = s.get(f"{API}/team").json()
         assert any(m["member_id"] == "OZO10010" and m["name"] == "Child One" for m in d["members"])
         assert "email" not in str(d) and "mobile" not in str(d)
-
-
-# Forgot / reset password
-class TestReset:
-    def test_forgot_invalid_email_422(self):
-        assert requests.post(f"{API}/auth/forgot-password", json={"email": "bad"}).status_code == 422
-
-    def test_forgot_unknown_email_generic(self):
-        r = requests.post(f"{API}/auth/forgot-password", json={"email": "nobody_xyz@example.com"})
-        assert r.status_code == 200 and "reset link" in r.json()["message"]
-
-    def test_reset_bad_token(self):
-        r = requests.post(f"{API}/auth/reset-password", json={"token": "bogus", "new_password": "NewPass123"})
-        assert r.status_code == 400 and r.json()["detail"] == "Invalid or expired token"
-
-    def test_reset_short_password_422(self):
-        r = requests.post(f"{API}/auth/reset-password", json={"token": "bogus", "new_password": "short"})
-        assert r.status_code == 422
-
-    def test_full_reset_flow(self):
-        _, email, me = register("OZO10001", "TEST_ Reset User")
-        r = requests.post(f"{API}/auth/forgot-password", json={"email": email})
-        assert r.status_code == 200
-        tok = _db().password_reset_tokens.find_one({"email": email}, sort=[("created_at", -1)])["token"]
-        r = requests.post(f"{API}/auth/reset-password", json={"token": tok, "new_password": "BrandNew123"})
-        assert r.status_code == 200, r.text
-        assert requests.post(f"{API}/auth/login", json={"user_id": me["member_id"], "password": "TestPass123"}).status_code == 401
-        r = requests.post(f"{API}/auth/login", json={"user_id": me["member_id"], "password": "BrandNew123"})
-        assert r.status_code == 200 and r.json()["email"] == email
-        r = requests.post(f"{API}/auth/reset-password", json={"token": tok, "new_password": "Again12345"})
-        assert r.status_code == 400 and r.json()["detail"] == "Token already used"
 
 
 # Login

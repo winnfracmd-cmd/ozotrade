@@ -107,26 +107,6 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const forgotPassword = async (email) => {
-    try {
-      await axios.post(`${API}/auth/forgot-password`, { email });
-      return { success: true };
-    } catch (error) {
-      const errorMsg = formatApiErrorDetail(error.response?.data?.detail) || error.message;
-      return { success: false, error: errorMsg };
-    }
-  };
-
-  const resetPassword = async (token, newPassword) => {
-    try {
-      await axios.post(`${API}/auth/reset-password`, { token, new_password: newPassword });
-      return { success: true };
-    } catch (error) {
-      const errorMsg = formatApiErrorDetail(error.response?.data?.detail) || error.message;
-      return { success: false, error: errorMsg };
-    }
-  };
-
   const value = {
     user,
     setUser,
@@ -134,8 +114,6 @@ export const AuthProvider = ({ children }) => {
     login,
     register,
     logout,
-    forgotPassword,
-    resetPassword,
     isAuthenticated: !!user
   };
 

@@ -19,13 +19,11 @@ db.users.findOne({role: "admin"}, {password_hash: 1})
 ```bash
 db.users.getIndexes()
 db.login_attempts.getIndexes()
-db.password_reset_tokens.getIndexes()
 ```
 
 **Expected**:
 - users.email (unique)
 - login_attempts.identifier
-- password_reset_tokens.expires_at (TTL index)
 
 ## API Testing
 
@@ -74,32 +72,11 @@ done
 
 **Expected**: First 5 attempts return "Invalid email or password". 6th attempt returns "Too many failed attempts. Try again in X minutes."
 
-### 6. Forgot Password Test
-```bash
-curl -X POST "$API_URL/api/auth/forgot-password" \\
-  -H "Content-Type: application/json" \\
-  -d '{"email":"admin@ozotrade.com"}'
-```
-
-**Expected**: Returns success message. Check backend logs for reset token/link.
-
-### 7. Reset Password Test
-```bash
-# Get token from backend logs first
-TOKEN="<token_from_logs>"
-curl -X POST "$API_URL/api/auth/reset-password" \\
-  -H "Content-Type: application/json" \\
-  -d '{"token":"'$TOKEN'","new_password":"NewPassword@123"}'
-```
-
-**Expected**: Returns success message. Login with new password should work.
-
 ## Frontend Testing
 
 ### Pages to Verify
 1. **Sign In** (`/signin`)
-   - Email and password inputs
-   - "Forgot Password?" link
+   - User ID and password inputs
    - "Sign Up" link
    - Login button
 
@@ -107,15 +84,6 @@ curl -X POST "$API_URL/api/auth/reset-password" \\
    - Name, email, password, confirm password inputs
    - "Sign In" link
    - Sign up button
-
-3. **Forgot Password** (`/forgot-password`)
-   - Email input
-   - "Back to Sign In" link
-   - Send reset link button
-
-4. **Reset Password** (`/reset-password?token=xxx`)
-   - New password and confirm password inputs
-   - Reset password button
 
 ### E2E Flow Test
 1. Navigate to `/signup`

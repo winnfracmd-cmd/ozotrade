@@ -5,8 +5,7 @@ from pathlib import Path
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
 
-from fastapi import FastAPI, APIRouter, HTTPException, Request, Response, Depends, BackgroundTasks
-from fastapi.responses import JSONResponse
+from fastapi import FastAPI, APIRouter, HTTPException, Request, Response
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
@@ -17,11 +16,10 @@ from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
 from typing import List, Dict, Any, Optional
 import uuid
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone
 from bson import ObjectId
 import genealogy
 import dashboard_stats
-from email_service import send_reset_email, send_user_id_email
 from auth_utils import (
     hash_password,
     verify_password,
@@ -30,8 +28,7 @@ from auth_utils import (
     get_current_user,
     check_brute_force,
     record_failed_login,
-    clear_failed_attempts,
-    generate_reset_token
+    clear_failed_attempts
 )
 
 # MongoDB connection
@@ -139,39 +136,6 @@ class UserLogin(BaseModel):
             raise ValueError("User ID is required")
         return v
 
-class ForgotPassword(BaseModel):
-    email: EmailStr
-
-class ForgotUserId(BaseModel):
-    identifier: str
-
-
-async def email_allowed(kind: str, user_id) -> bool:
-    since = datetime.now(timezone.utc) - timedelta(minutes=15)
-    if await db.email_log.count_documents({"kind": kind, "user_id": user_id, "created_at": {"$gte": since}}) >= 3:
-        return False
-    await db.email_log.insert_one({"kind": kind, "user_id": user_id, "created_at": datetime.now(timezone.utc)})
-    return True
-
-
-async def _safe_send(fn, **kwargs):
-    try:
-        await fn(**kwargs)
-    except HTTPException as e:
-        logger.error(f"Email not sent: {e.detail}")
-
-
-class ResetPassword(BaseModel):
-    token: str
-    new_password: str
-
-    @field_validator("new_password")
-    @classmethod
-    def _pw(cls, v):
-        if len(v) < 8:
-            raise ValueError("Password must be at least 8 characters")
-        return v
-
 class StatusCheck(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
@@ -190,11 +154,9 @@ async def startup_db():
     try:
         # Create indexes
         await db.users.create_index("email", unique=True)
-        await db.password_reset_tokens.create_index("expires_at", expireAfterSeconds=0)
         await db.login_attempts.create_index("identifier")
         await db.users.create_index("member_id", unique=True, sparse=True)
         await db.users.create_index("mobile", unique=True, sparse=True)
-        await db.email_log.create_index("created_at", expireAfterSeconds=86400)
         logger.info("Database indexes created successfully")
         
         # Seed admin user - REQUIRE strong password from environment
@@ -251,8 +213,7 @@ async def startup_db():
                 f.write("- POST /api/auth/logout\n")
                 f.write("- GET /api/auth/me\n")
                 f.write("- POST /api/auth/refresh\n")
-                f.write("- POST /api/auth/forgot-password\n")
-                f.write("- POST /api/auth/reset-password\n\n")
+                f.write("\n")
                 f.write("## Security Note\n")
                 f.write("- Passwords are NEVER written to this file\n")
                 f.write("- Check backend/.env for actual credentials (keep secure!)\n")
@@ -525,97 +486,6 @@ async def refresh_token(request: Request, response: Response) -> Dict[str, str]:
         raise HTTPException(status_code=401, detail="Refresh token expired")
     except jwt.InvalidTokenError:
         raise HTTPException(status_code=401, detail="Invalid refresh token")
-
-
-@api_router.post("/auth/forgot-password")
-async def forgot_password(data: ForgotPassword, background_tasks: BackgroundTasks) -> Dict[str, str]:
-    """Request password reset token"""
-    email = data.email.lower()
-    
-    # Find user
-    user = await db.users.find_one({"email": email})
-    if not user:
-        # Don't reveal if email exists
-        return {"message": "If the email exists, a reset link has been sent"}
-    
-    # Generate token
-    token = generate_reset_token()
-    expires_at = datetime.now(timezone.utc) + timedelta(hours=1)
-    
-    # Store token
-    await db.password_reset_tokens.insert_one({
-        "token": token,
-        "user_id": user["_id"],
-        "email": email,
-        "expires_at": expires_at,
-        "used": False,
-        "created_at": datetime.now(timezone.utc)
-    })
-    
-    if await email_allowed("reset", user["_id"]):
-        background_tasks.add_task(_safe_send, send_reset_email, to=email, name=user.get("name", ""), member_id=user.get("member_id"), token=token)
-    
-    return {"message": "If the email exists, a reset link has been sent"}
-
-
-@api_router.post("/auth/forgot-user-id")
-async def forgot_user_id(data: ForgotUserId, background_tasks: BackgroundTasks) -> Dict[str, str]:
-    generic = {"message": "If an account matches, your User ID has been sent to the registered email"}
-    raw = data.identifier.strip()
-    if "@" in raw:
-        if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", raw):
-            raise HTTPException(status_code=400, detail="Enter your registered email or 10-digit mobile number")
-        query = {"email": raw.lower()}
-    else:
-        digits = re.sub(r"\D", "", raw)
-        if len(digits) == 12 and digits.startswith("91"):
-            digits = digits[2:]
-        if not re.fullmatch(r"[6-9]\d{9}", digits):
-            raise HTTPException(status_code=400, detail="Enter your registered email or 10-digit mobile number")
-        query = {"mobile": digits}
-    user = await db.users.find_one(query, {"_id": 1, "email": 1, "name": 1, "member_id": 1})
-    if user and user.get("member_id") and await email_allowed("user_id", user["_id"]):
-        background_tasks.add_task(_safe_send, send_user_id_email, to=user["email"], name=user.get("name", ""), member_id=user["member_id"])
-    return generic
-
-
-@api_router.post("/auth/reset-password")
-async def reset_password(data: ResetPassword) -> Dict[str, str]:
-    """Reset password using token"""
-    # Find token
-    token_doc = await db.password_reset_tokens.find_one({"token": data.token})
-    
-    if not token_doc:
-        raise HTTPException(status_code=400, detail="Invalid or expired token")
-    
-    # Check if used
-    if token_doc.get("used"):
-        raise HTTPException(status_code=400, detail="Token already used")
-    
-    # Check expiry
-    expires_at = token_doc["expires_at"]
-    if isinstance(expires_at, str):
-        expires_at = datetime.fromisoformat(expires_at)
-    if expires_at.tzinfo is None:
-        expires_at = expires_at.replace(tzinfo=timezone.utc)
-    
-    if expires_at < datetime.now(timezone.utc):
-        raise HTTPException(status_code=400, detail="Token expired")
-    
-    # Update password
-    new_hash = hash_password(data.new_password)
-    await db.users.update_one(
-        {"_id": token_doc["user_id"]},
-        {"$set": {"password_hash": new_hash}}
-    )
-    
-    # Mark token as used
-    await db.password_reset_tokens.update_many(
-        {"user_id": token_doc["user_id"], "used": False},
-        {"$set": {"used": True}}
-    )
-    
-    return {"message": "Password reset successfully"}
 
 
 # ============= Status Routes =============

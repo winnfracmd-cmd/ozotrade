@@ -1,9 +1,8 @@
 import os
 import jwt
 import bcrypt
-import secrets
 from datetime import datetime, timezone, timedelta
-from typing import Optional, Dict, Any
+from typing import Dict, Any
 from fastapi import HTTPException, Request
 from bson import ObjectId
 
@@ -143,8 +142,3 @@ async def record_failed_login(db, identifier: str) -> None:
 async def clear_failed_attempts(db, identifier: str) -> None:
     """Clear failed login attempts after successful login"""
     await db.login_attempts.delete_one({"identifier": identifier})
-
-# Password Reset Token
-def generate_reset_token() -> str:
-    """Generate a secure password reset token"""
-    return secrets.token_urlsafe(32)

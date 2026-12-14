@@ -12,8 +12,6 @@
 - POST /api/auth/logout
 - GET /api/auth/me
 - POST /api/auth/refresh
-- POST /api/auth/forgot-password
-- POST /api/auth/reset-password
 
 ## Security Note
 - Passwords are NEVER written to this file
